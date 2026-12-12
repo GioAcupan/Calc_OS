@@ -1,3 +1,4 @@
+import { itinerary, type Calendar } from './data/weekly'
 import { useSyncExternalStore } from 'react'
 import { core, group, lookup, review, sprint, topics, type Mode } from './data/course'
 import type { Item } from './practice/bank'
@@ -14,6 +15,11 @@ export const kinds = {
   retry: 'Mistake review',
   check: 'Checkpoint',
   moves: 'First moves',
+  night: 'Nightmare set',
+  trial: 'Nightmare trial',
+  classmid: 'Class midterm',
+  classfinal: 'Class final',
+  weekly: 'Weekly checkpoint',
 }
 export type Kind = keyof typeof kinds
 export interface Attempt extends Item {
@@ -42,7 +48,12 @@ export interface Run {
   elapsed?: Record<number, number>
 }
 export const preferences = {
-  name: 'Gio',
+  name: '',
+  welcomed: false,
+  readSize: 19,
+  focusReading: false,
+  texture: 0,
+  fxVolume: 42,
   effects: true,
   music: false,
   volume: 50,
@@ -50,7 +61,8 @@ export const preferences = {
   motion: true,
   goal: 95,
 }
-export interface State {
+export interface State extends Calendar {
+  guided: Record<string, { seed: number; step: number }>
   version: 1
   settings: typeof preferences
   mode: Mode
@@ -69,6 +81,10 @@ export interface State {
   labNotes: string[]
 }
 export const empty: State = {
+  track: 'class',
+  week: 1,
+  custom: {},
+  guided: {},
   version: 1,
   settings: preferences,
   mode: 0,
@@ -88,13 +104,23 @@ export const empty: State = {
 }
 export const key = 'calcos-v1'
 export let saveIssue = false
+export function upgrade(data: Partial<State>): State {
+  const settings = { ...preferences, ...data.settings }
+  if (data.settings && !Object.hasOwn(data.settings, 'welcomed')) {
+    if (settings.name === 'Gio') settings.name = ''
+    settings.welcomed = !!settings.name.trim()
+    settings.fxVolume = settings.volume
+    settings.music = false
+  }
+  return { ...empty, ...data, settings, track: data.track ?? 'syllabus' }
+}
 function init(): State {
   try {
     const raw = localStorage.getItem(key)
     if (!raw) return empty
     const data = JSON.parse(raw)
     if (data.version !== 1) throw Error()
-    return { ...empty, ...data, settings: { ...preferences, ...data.settings } }
+    return upgrade(data)
   } catch {
     saveIssue = true
     return empty
@@ -183,7 +209,7 @@ export function stat(s: State, id: string) {
 export const totalStrength = (s: State) =>
   Math.round(core.reduce((acc, t) => acc + stat(s, t.id).strength, 0) / core.length)
 export function current(s: State) {
-  const pool = s.mode === 2 ? review : s.mode === 1 ? sprint(s.day) : core
+  const pool = s.mode === 2 ? review : s.mode === 1 ? sprint(s.day) : itinerary(s).list
   const last = pool.find((t) => t.id === s.last)
   return (
     (last && !s.read.includes(last.id) ? last : pool.find((t) => !s.read.includes(t.id))) ?? last ?? pool[0]
@@ -199,8 +225,10 @@ export function mistakes(s: State) {
   return [...misses.values()].reverse()
 }
 export const dueList = (s: State) => topics.filter((t) => stat(s, t.id).due <= Date.now())
-export const isTest = (kind: Kind) => ['quiz', 'midterm', 'final', 'race', 'check'].includes(kind)
+export const isTest = (kind: Kind) =>
+  ['quiz', 'midterm', 'final', 'race', 'check', 'classmid', 'classfinal', 'weekly', 'trial'].includes(kind)
 export const poolFor = (focus: string, s: State) => {
+  if (focus === 'week' || focus.startsWith('week-')) return itinerary(s).list
   if (focus === 'unlocked')
     return topics.filter((t) => s.opened.includes(t.id) || s.read.includes(t.id) || t.id === current(s).id)
   if (focus === 'overlap') return core.filter((t) => t.ftc)
@@ -224,6 +252,45 @@ export async function start(kind: Kind, focus = 'all', level = -1, count = 6, sp
   if (kind === 'midterm') focus = 'mid'
   if (kind === 'final') focus = 'all'
   if (kind === 'race') focus = 'overlap'
+  if ((kind === 'classmid' || kind === 'classfinal') && !specific) {
+    const specs: (string | [string, number, number?])[] =
+      kind === 'classmid'
+        ? [
+            'anti',
+            ['anti', 5, 1],
+            ['sub', 5, 0],
+            ['sub', 5, 2],
+            ['forms', 5, 0],
+            ['forms', 5, 1],
+            ['forms', 5, 3],
+            ['definite', 5, 0],
+            ['definite', 2],
+            ['parts', 5, 0],
+            ['parts', 5, 1],
+            ['powers', 2],
+          ]
+        : [
+            ['improper', 2],
+            ['improper', 5],
+            ['sub', 5, 1],
+            ['roots', 5],
+            ['fractions', 5],
+            ['multiple', 5, 0],
+            ['multiple', 5, 1],
+            ['area', 5, 0],
+            ['area', 5, 1],
+            ['volume', 5, 0],
+            ['volume', 5, 1],
+            ['work', 5],
+          ]
+    specific = shuffle(
+      specs.map((v) => {
+        const [id, l, index] = typeof v === 'string' ? [v, 5, 0] : v
+        return { id, level: l, seed: index == null ? fresh() : Math.floor(fresh() / 100) * 100 + index }
+      }),
+      r,
+    )
+  }
   if (kind === 'daily') specific = [dailyItem()]
   if (kind === 'retry' && !specific)
     specific = mistakes(s)
@@ -247,6 +314,7 @@ export async function start(kind: Kind, focus = 'all', level = -1, count = 6, sp
   const items: Item[] = specific ?? []
   if (!specific) {
     const { generate } = await import('./practice/bank')
+    const overlap = focus === 'overlap' && level === 5 ? await import('./practice/methods') : null
     const used = new Set<string>()
     let order = shuffle(pool, r)
     if (kind === 'final') {
@@ -276,6 +344,10 @@ export async function start(kind: Kind, focus = 'all', level = -1, count = 6, sp
       let signature = ''
       for (let attempt = 0; attempt < 20; attempt++) {
         item = { id: t.id, seed: Math.floor(r() * 2147483647), level: tier }
+        if (overlap) {
+          const options = overlap.byTopic[item.id].filter(overlap.overlapMethod)
+          item = overlap.methodItem(options[item.seed % options.length], item.seed)
+        }
         const q = generate(item)
         signature = q.ask + ' ' + q.tex
         if (!used.has(signature)) break
@@ -286,7 +358,19 @@ export async function start(kind: Kind, focus = 'all', level = -1, count = 6, sp
   }
   if (!items.length) return
   const ms =
-    ({ quiz: 15, midterm: 60, final: 90, race: 8, check: 20 } as Partial<Record<Kind, number>>)[kind] ?? 0
+    (
+      {
+        trial: 30,
+        weekly: 25,
+        classmid: 75,
+        classfinal: 90,
+        quiz: 15,
+        midterm: 60,
+        final: 90,
+        race: 8,
+        check: 20,
+      } as Partial<Record<Kind, number>>
+    )[kind] ?? 0
   const start = Date.now()
   const run: Run = {
     uid,
@@ -316,6 +400,8 @@ export function complete(run: Run, answers: Attempt[], append: boolean) {
   const finished = { ...run, end: Date.now(), results: answers }
   set({
     run: null,
+    blocks:
+      run.focus.startsWith('week-') && !s.blocks.includes(run.focus) ? [...s.blocks, run.focus] : s.blocks,
     history: [finished, ...s.history].slice(0, 60),
     attempts: append ? [...s.attempts, ...answers].slice(-8000) : s.attempts,
   })
@@ -325,7 +411,7 @@ export function points(item: Item, ok: boolean, hint: boolean, prev: Attempt[]) 
   return ok &&
     !hint &&
     !prev.some((p) => p.id === item.id && p.seed === item.seed && p.level === item.level && p.ok && !p.hint)
-    ? [10, 15, 25, 5, 35][item.level]
+    ? [10, 15, 25, 5, 35, 50][item.level]
     : 0
 }
 export function download(name: string, body: string) {

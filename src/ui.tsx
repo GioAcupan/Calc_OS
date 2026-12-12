@@ -160,7 +160,7 @@ export function ModeButton() {
                   <small>
                     {
                       [
-                        '15 teaching weeks · 34 lessons',
+                        '15 four-hour weeks · Two routes',
                         '4 hours a day · All four units',
                         'Prerequisites · Includes a 20-minute check',
                       ][i]

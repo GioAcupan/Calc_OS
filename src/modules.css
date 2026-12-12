@@ -201,9 +201,9 @@ summary {
 .day-rail .selected,
 .action-card.highlight {
   color: var(--deep);
-  background: #f3f2ff;
-  border: 1px solid #9994f8;
-  box-shadow: inset 0 0 0 0.5px #9994f8;
+  background: var(--pale);
+  border: 1px solid var(--brand);
+  box-shadow: inset 0 0 0 0.5px var(--brand);
 }
 .plans svg {
   position: absolute;
@@ -239,7 +239,7 @@ summary {
   display: flex;
   align-items: center;
   gap: 6px;
-  color: #4c5674;
+  color: var(--body);
   font-size: 14px;
 }
 .week > div button:hover,
@@ -259,7 +259,7 @@ summary {
   flex: 1;
   white-space: nowrap;
   text-align: center;
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--line);
   padding: 13px;
   border-radius: 10px;
@@ -274,11 +274,11 @@ summary {
   height: 32px;
   display: grid;
   place-items: center;
-  color: #919bb4;
+  color: var(--muted);
 }
 .mark.done {
   border-radius: 50%;
-  background: #e2f6ee;
+  background: #102d30;
   color: var(--green);
 }
 .plan-row {
@@ -295,7 +295,7 @@ summary {
   color: var(--brand);
 }
 .plan-action > svg {
-  color: #969eb4;
+  color: var(--muted);
 }
 .plan-foot {
   margin-top: 20px;
@@ -342,7 +342,7 @@ summary {
 .past-body p,
 .solution p {
   font-size: 16px;
-  color: #414b65;
+  color: var(--body);
   line-height: 1.78;
 }
 .chapter p + p {
@@ -354,7 +354,7 @@ summary {
   padding: 14px 20px;
 }
 .math-panel .formula {
-  color: #2e318c;
+  color: var(--deep);
 }
 .inline-math {
   letter-spacing: normal;
@@ -371,8 +371,8 @@ summary {
   padding: 16px 18px;
   border-radius: 12px;
   margin: 23px 0 0;
-  background: #edf9f5;
-  color: #0c6956;
+  background: #102d30;
+  color: var(--green);
 }
 .application svg {
   margin-top: 3px;
@@ -387,8 +387,8 @@ summary {
   margin-top: 3px;
 }
 .application.warning {
-  background: #fff7e8;
-  color: #8c4a12;
+  background: #30261e;
+  color: var(--gold);
 }
 .chapter hr {
   margin: 30px 0;
@@ -468,7 +468,7 @@ summary {
   flex: 1;
   margin: 0;
   min-height: 45px;
-  background: white;
+  background: var(--surface);
 }
 .rule-card {
   display: flex;
@@ -477,14 +477,14 @@ summary {
 }
 .rule-card .formula {
   font-size: 16px;
-  background: #f7f7ff;
+  background: var(--surface);
   padding: 10px;
   color: var(--deep);
   border-radius: 10px;
 }
 .rule-card p {
   flex: 1;
-  color: #634529;
+  color: var(--gold);
   font-size: 14px;
 }
 .rule-card .toolbar {
@@ -499,8 +499,8 @@ label {
 select,
 input:not([type='range'], [type='checkbox'], [type='file']),
 textarea {
-  background: #fbfbfe;
-  border: 1px solid #dce0ec;
+  background: var(--plot);
+  border: 1px solid var(--line);
   border-radius: 10px;
   padding: 11px 13px;
   max-width: 100%;
@@ -525,10 +525,10 @@ textarea {
 select:hover,
 input:hover,
 textarea:hover {
-  border-color: #bbbedc;
+  border-color: #475975;
 }
 ::placeholder {
-  color: #838ba5;
+  color: var(--muted);
 }
 .search-field input[type='search'] {
   border: 0;
@@ -538,7 +538,7 @@ textarea:hover {
   padding: 3px;
 }
 .search-field:focus-within {
-  outline: 2px solid #9994f8;
+  outline: 2px solid var(--brand);
 }
 .notes label {
   display: flex;
@@ -610,13 +610,13 @@ textarea:hover {
   margin-top: auto;
 }
 .race-banner {
-  background: linear-gradient(112deg, #fff9ee, #ffffff 80%);
-  border-color: #f4e3c6;
+  background: #171e2d;
+  border-color: #453624;
   gap: 27px;
   padding: 35px;
 }
 .race-banner .eyebrow {
-  color: #9b5308;
+  color: var(--gold);
 }
 .race-banner h2 {
   font-size: 28px;
@@ -626,13 +626,13 @@ textarea:hover {
   margin: 8px 0 18px;
 }
 .trophy {
-  background: #ffeecc;
+  background: #453624;
   border-radius: 22px;
   width: 110px;
   height: 110px;
   display: grid;
   place-items: center;
-  color: #d88116;
+  color: var(--gold);
   flex-shrink: 0;
 }
 .runner {
@@ -683,7 +683,7 @@ textarea:hover {
   width: 100%;
   padding: 14px 16px;
   margin: 8px 0 12px;
-  background: white;
+  background: var(--surface);
 }
 .keypad {
   display: flex;
@@ -697,7 +697,7 @@ textarea:hover {
   text-align: center;
   height: 34px;
   padding: 2px 10px;
-  background: #f2f3f9;
+  background: #0c1828;
   font: 500 16px var(--mono);
 }
 .keypad button:hover,
@@ -726,12 +726,12 @@ code {
 }
 .options .chosen {
   background: var(--pale);
-  border-color: #7f75f1;
+  border-color: var(--brand);
 }
 .options .right {
   color: var(--green);
-  border-color: #68b7a0;
-  background: #eaf9f4;
+  border-color: var(--green);
+  background: #102d30;
   opacity: 1;
 }
 .options .small-no {
@@ -758,7 +758,7 @@ code {
   margin-bottom: 20px;
 }
 .navigator button:not(.text) {
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 9px;
   font: 500 13px var(--mono);
@@ -767,31 +767,40 @@ code {
   text-align: center;
 }
 .navigator button.current:not(.text) {
-  color: white;
+  color: var(--bg);
   background: var(--brand);
   border-color: var(--brand);
 }
 .navigator button.filled:not(.text) {
-  background: #e0f9ef;
-  color: #08775e;
+  background: #102d30;
+  color: var(--green);
 }
 .navigator .flagged {
-  box-shadow: inset 0 -4px #ffb955;
+  position: relative;
+}
+.navigator .flagged svg {
+  position: absolute;
+  top: -5px;
+  right: -4px;
+  color: var(--gold);
+  fill: currentColor;
+  stroke: var(--bg);
+  stroke-width: 1.7px;
 }
 .navigator .text {
   padding: 7px 8px;
   margin-left: auto;
 }
 .solution {
-  background: #f0faf6;
-  color: #06745c;
+  background: #102d30;
+  color: var(--green);
   border-radius: 14px;
   padding: 19px 22px;
   margin: 19px 0 22px;
 }
 .solution.incorrect {
-  background: #fff4f1;
-  color: #ad393b;
+  background: #351f2c;
+  color: var(--red);
 }
 .solution .row {
   margin-bottom: 10px;
@@ -801,7 +810,7 @@ code {
   line-height: 1.7;
 }
 .solution .formula {
-  color: #272e4b;
+  color: var(--deep);
   font-size: 18px;
 }
 .key-answer {
@@ -922,7 +931,7 @@ code {
 }
 .chart > div > div {
   border-radius: 5px;
-  background: #dedcff;
+  background: var(--pale);
   display: flex;
   align-items: flex-end;
   overflow: hidden;
@@ -955,7 +964,7 @@ input[type='checkbox'] {
   width: 42px;
   height: 25px;
   margin: 0;
-  background: #c2c7d6;
+  background: #475975;
   transition: background 0.2s;
   flex-shrink: 0;
 }
@@ -966,7 +975,7 @@ input[type='checkbox']:before {
   width: 19px;
   height: 19px;
   border-radius: 50%;
-  background: white;
+  background: var(--surface);
   box-shadow: 0 1px 4px #10123636;
   transition: transform 0.2s;
 }
@@ -999,7 +1008,7 @@ input[type='range'] {
   cursor: pointer;
 }
 .file-btn:focus-within {
-  outline: 2px solid #9994f8;
+  outline: 2px solid var(--brand);
 }
 /* Visual lab */
 .lab-grid {
@@ -1021,7 +1030,7 @@ input[type='range'] {
 .graph {
   display: grid;
   place-items: center;
-  background: #f7f8ff;
+  background: var(--plot);
   flex: 1;
   min-height: 200px;
 }
@@ -1032,12 +1041,12 @@ input[type='range'] {
 }
 .plot-svg text {
   font: 500 16px var(--mono);
-  fill: #586885;
+  fill: var(--muted);
 }
 .mesh {
   touch-action: none;
   cursor: grab;
-  background-image: radial-gradient(#d0d5fa 1px, transparent 1px);
+  background-image: radial-gradient(var(--line) 1px, transparent 1px);
   background-size: 19px 19px;
 }
 .mesh:active {

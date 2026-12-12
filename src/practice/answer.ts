@@ -5,6 +5,11 @@ type Expr = (x: number) => Pair
 const funcs: Record<string, [(n: number) => number, (n: number) => number]> = {
   sin: [Math.sin, Math.cos],
   cos: [Math.cos, (n) => -Math.sin(n)],
+  asinh: [Math.asinh, (n) => 1 / Math.sqrt(n * n + 1)],
+  acosh: [Math.acosh, (n) => 1 / Math.sqrt(n * n - 1)],
+  atanh: [Math.atanh, (n) => 1 / (1 - n * n)],
+  csc: [(n) => 1 / Math.sin(n), (n) => -1 / (Math.sin(n) * Math.tan(n))],
+  cot: [(n) => 1 / Math.tan(n), (n) => -1 / Math.sin(n) ** 2],
   tan: [Math.tan, (n) => 1 / Math.cos(n) ** 2],
   sec: [(n) => 1 / Math.cos(n), (n) => Math.tan(n) / Math.cos(n)],
   abs: [Math.abs, Math.sign],
@@ -29,7 +34,7 @@ export function parse(input: string, variable = false): Expr {
     .replace(/√/g, 'sqrt')
     .replace(/²/g, '^2')
     .replace(/³/g, '^3')
-    .replace(/arcsin|arccos|arctan/g, (x) => 'a' + x.slice(3))
+    .replace(/arcsinh|arccosh|arctanh|arcsin|arccos|arctan/g, (x) => 'a' + x.slice(3))
     .replace(/\*\*/g, '^')
     .replace(/\|([^|]+)\|/g, 'abs($1)')
     .trim()
@@ -132,6 +137,7 @@ export type Problem = {
   result: string
   choices?: string[]
   samples?: number[]
+  gates?: import('./method').Gate[]
 }
 export type Check = { ok: boolean; error?: string; witness?: string }
 const show = (n: number) => Number(n.toPrecision(6))

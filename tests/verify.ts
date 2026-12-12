@@ -1,6 +1,9 @@
+import { comparison } from '../src/data/pairs'
 import { generate, bank } from '../src/practice/bank'
 import { grade, parse } from '../src/practice/answer'
 import { core, topics, review, sprint } from '../src/data/course'
+import { argumentsByTopic } from '../src/data/arguments'
+import { buildFigure } from '../src/pages/Figures'
 import { lessons } from '../src/data/lessons'
 import assert from 'node:assert/strict'
 import katex from 'katex'
@@ -27,6 +30,19 @@ assert.equal(new Set(core.map((t) => t.day)).size, 10)
 for (let i = 1; i <= 10; i++) assert(sprint(i).reduce((s, t) => s + t.mins, 0) < 150)
 let number = 0
 for (const t of topics) {
+  const pair = comparison[t.id]
+  assert(['A', 'B'].includes(pair.correct))
+  assert.equal(pair.why.length, 2)
+  for (const part of [pair.prompt, ...pair.why]) prose(part)
+  for (const part of pair.formulas) render(part)
+  const text = argumentsByTopic[t.id]
+  for (const v of [text.heading, text.opening, text.middle, text.closing, text.claim, text.proof]) prose(v)
+  render(text.math)
+  for (const pos of [0, 0.25, 0.62, 1]) {
+    const d = buildFigure(t.id, pos)
+    prose(d.caption)
+    render(d.expression)
+  }
   const { rule, question, idea, explain, example, steps, trap, apply, recall, answer } = lessons[t.id]
   assert.equal(steps.length, 3)
   render(rule)

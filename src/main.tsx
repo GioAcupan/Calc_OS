@@ -14,25 +14,29 @@ import {
   PanelLeft,
   Search,
   Flame,
-  AudioLines,
   Timer as TimerIcon,
   Menu,
   ArrowRight,
   X,
   Sigma,
-  Command,
+  Orbit,
   ChevronRight,
-  Music2,
   Clock3,
 } from 'lucide-react'
 import { topics, units, lookup } from './data/course'
 import { useStudy, go, get, streak, earned, saveIssue, mistakes, clock, isTest } from './state'
 import { Modal, Timer, remaining, useNow } from './ui'
-import { toggleMusic } from './audio'
+import Sound from './Sound'
+import { cue, toggleMusic } from './audio'
 import Home from './pages/Home'
+import 'katex/dist/katex.min.css'
 import './styles.css'
 import './modules.css'
+import './observatory.css'
+import './book.css'
+import Welcome from './Welcome'
 
+const Techniques = lazy(() => import('./pages/Techniques'))
 const Course = lazy(() => import('./pages/Course'))
 const Practice = lazy(() => import('./pages/Practice'))
 const Profile = lazy(() => import('./pages/Profile'))
@@ -41,6 +45,7 @@ const Solve = lazy(() => import('./pages/Solve'))
 const Lesson = lazy(() => import('./pages/Lesson'))
 const screens: Record<string, ComponentType<{ page: string; param: string }>> = {
   dashboard: Home,
+  techniques: Techniques,
   course: Course,
   plan: Course,
   practice: Practice,
@@ -67,6 +72,7 @@ const entries = [
   ['notebook', 'Notebook', NotebookPen],
   ['progress', 'Progress', ChartNoAxesColumn],
   ['settings', 'Settings', Settings],
+  ['techniques', 'Techniques', Orbit],
 ] as const
 function Finder({ close }: { close: () => void }) {
   const [term, type] = useState('')
@@ -208,6 +214,11 @@ function App() {
   useEffect(() => {
     document.documentElement.classList.toggle('reduce', !s.settings.motion)
   }, [s.settings.motion])
+  useEffect(() => {
+    if (!s.timer.end || s.timer.end <= Date.now()) return
+    const id = window.setTimeout(() => cue('ready'), s.timer.end - Date.now())
+    return () => clearTimeout(id)
+  }, [s.timer.end])
   // A timed session continues even if another route is open. Grade it once.
   useEffect(() => {
     if (!s.run?.deadline) return
@@ -273,16 +284,16 @@ function App() {
           <h4>Workspace</h4>
           {[0, 1, 2].map(entry)}
           <h4>Training</h4>
-          {[3, 4, 5].map(entry)}
+          {[11, 3, 4, 5].map(entry)}
           <h4>Library</h4>
           {[6, 7, 8, 9].map(entry)}
         </nav>
         <div className="rail-end">
           {entry(10)}
           <button className="profile" onClick={() => go('progress')} title="View progress">
-            <span className="avatar">{s.settings.name.trim().charAt(0).toUpperCase() || 'G'}</span>
+            <span className="avatar">{s.settings.name.trim().charAt(0).toUpperCase() || 'S'}</span>
             <span className="profile-name">
-              <strong>{s.settings.name || 'Gio'}</strong>
+              <strong>{s.settings.name || 'Student'}</strong>
               <small>
                 Level {level} <i>·</i> {xp} XP
               </small>
@@ -312,15 +323,7 @@ function App() {
             <kbd>Ctrl K</kbd>
           </button>
           <TimerButton onClick={() => show('timer')} />
-          <button
-            className={'icon music ' + (s.settings.music ? 'running' : '')}
-            aria-pressed={s.settings.music}
-            aria-label="Toggle music"
-            title="Toggle music (M)"
-            onClick={toggleMusic}
-          >
-            {s.settings.music ? <AudioLines size={20} /> : <Music2 size={19} />}
-          </button>
+          <Sound />
           <span className="top-divider" />
           <button className="streak" title="Days with a correct solution" onClick={() => go('progress')}>
             <Flame size={20} fill="#ffb35e" />
@@ -360,4 +363,8 @@ function App() {
     </div>
   )
 }
-createRoot(document.getElementById('root')!).render(<App />)
+function Root() {
+  const s = useStudy()
+  return s.settings.welcomed ? <App /> : <Welcome />
+}
+createRoot(document.getElementById('root')!).render(<Root />)

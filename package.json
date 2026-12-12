@@ -7,14 +7,16 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "tsx tests/verify.ts && tsx tests/numerical.ts",
+    "test": "tsx tests/verify.ts && tsx tests/numerical.ts && tsx tests/techniques.ts",
     "qa": "node tests/browser.mjs",
     "flows": "tsx tests/flows.mts",
+    "polish": "tsx tests/polish.mts",
     "icons": "node tests/icons.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",
     "@fontsource-variable/manrope": "^5.3.2",
+    "@fontsource-variable/source-serif-4": "^5.3.2",
     "@fontsource/ibm-plex-mono": "^5.3.2",
     "katex": "^0.19.1",
     "lucide-react": "^1.91.0",

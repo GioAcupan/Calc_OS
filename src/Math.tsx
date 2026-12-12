@@ -1,6 +1,6 @@
 import { memo, useLayoutEffect, useRef } from 'react'
 import katex from 'katex'
-import 'katex/dist/katex.min.css'
+
 export const MathText = memo(function MathText({ tex, block = false }: { tex: string; block?: boolean }) {
   const ref = useRef<HTMLSpanElement>(null)
   const parts = block ? tex.split(/\\q?quad\s*/) : [tex]
@@ -40,5 +40,23 @@ export const MathText = memo(function MathText({ tex, block = false }: { tex: st
 })
 export function Prose({ text }: { text: string }) {
   return <>{text.split('$').map((s, i) => (i % 2 ? <MathText key={i} tex={s} /> : s))}</>
+}
+export function InputHelp({ primitive }: { primitive: boolean }) {
+  return (
+    <details className="input-help">
+      <summary>Answer format</summary>
+      <p>
+        {primitive
+          ? 'Use x and include + C for the general family. The checker compares derivatives at 12 sample points. Check domains and reasoning on paper.'
+          : 'Use exact values when possible. For decimals use a period and keep at least five significant figures and five places after the decimal point.'}
+      </p>
+      <p>
+        Use <code>^</code> for powers, <code>*</code> for products and parentheses for grouped denominators.
+        Try <code>sqrt(2)/3</code>, <code>2*pi</code>
+        {primitive ? ' or ln(abs(x)) + C.' : '.'} Angles use radians. Functions include sin, cos, tan, sec,
+        csc, cot, asin, acos, atan, exp, ln, sqrt, abs, sinh, cosh and tanh.
+      </p>
+    </details>
+  )
 }
 export default MathText

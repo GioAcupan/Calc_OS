@@ -1,3 +1,4 @@
+import Weekly from './Weekly'
 import { useState } from 'react'
 import {
   ArrowRight,
@@ -8,10 +9,7 @@ import {
   ChevronLeft,
   Circle,
   Clock3,
-  Flag,
-  Play,
   Target,
-  Trophy,
 } from 'lucide-react'
 import {
   core,
@@ -100,8 +98,8 @@ function CourseMap({ param }: { param: string }) {
             {count} of {core.length} core lessons read
           </h2>
           <p>
-            Four syllabus units over 15 teaching weeks. The trophy marks topics shared with Ateneo’s FTC
-            primer.
+            The syllabus lists four units. Choose the class notes route in Study plan if your lectures follow
+            a different order. The trophy marks topics shared with Ateneo’s FTC primer.
           </p>
         </div>
       </div>
@@ -152,9 +150,9 @@ function CourseMap({ param }: { param: string }) {
           maps to §5.5 in this edition. Topic names determine the overlap.
         </p>
         <p>
-          AYM and the Natividad and Carl notes informed emphasis on substitutions, reductions, and endpoint
-          checks. The local Nahin file was empty. The reflection and inversion material here is independently
-          written.
+          Natividad and Carl’s notes (pp. 1–68) guide the integration sequence. The AYM midterm slides and the
+          two finals reviewers guide the practice emphasis. These materials document previous classes. Your
+          instructor sets the actual coverage. Exercises are independently written.
         </p>
         <p>
           Use CalcOS to learn and rehearse. Follow the syllabus declaration requirements for any AI assistance
@@ -226,71 +224,13 @@ function Plan() {
           >
             <span className="eyebrow">{['Semester', 'Christmas break', 'Prerequisites'][i]}</span>
             <h2>{m}</h2>
-            <small>{['15 weeks · 34 lessons', '10 days · 4 h daily', '280 min + a 20 min check'][i]}</small>
+            <small>{['15 weeks · 4 h weekly', '10 days · 4 h daily', '280 min + a 20 min check'][i]}</small>
             {mode === i && <Check size={19} />}
           </button>
         ))}
       </div>
       {mode === 0 ? (
-        <div className="stack">
-          {[1, 2, 3, 4].map((i) => {
-            const ls = group(i)
-            return (
-              <section className="card" key={i}>
-                <div className="unit-head">
-                  <UnitArt u={i} />
-                  <div className="grow">
-                    <span className="eyebrow">{units[i][1]}</span>
-                    <h2>{units[i][0]}</h2>
-                  </div>
-                  <small>
-                    {ls.filter((t) => s.read.includes(t.id)).length}/{ls.length} read
-                  </small>
-                </div>
-                <div className="unit-body">
-                  {Array.from({ length: [0, 5, 4, 3, 3][i] }, (_, j) => {
-                    const part = ls.filter((_, k) => Math.floor((k * [0, 5, 4, 3, 3][i]) / ls.length) === j)
-                    const week = j + [0, 1, 6, 10, 13][i]
-                    return (
-                      <div className="week" key={j}>
-                        <b>Week {week}</b>
-                        <div>
-                          {part.map((t) => (
-                            <button key={t.id} onClick={() => go('lesson/' + t.id)}>
-                              {s.read.includes(t.id) && <Check size={15} />}
-                              {t.title}
-                              <ChevronRight size={14} />
-                            </button>
-                          ))}
-                        </div>
-                        <button
-                          className="text"
-                          onClick={() =>
-                            start(
-                              'drill',
-                              'u' + i,
-                              -1,
-                              part.length * 3,
-                              part.flatMap((t) =>
-                                [0, 1, 2].map((level) => ({
-                                  id: t.id,
-                                  level,
-                                  seed: Math.floor(Math.random() * 2147483647),
-                                })),
-                              ),
-                            )
-                          }
-                        >
-                          Drill <ArrowRight />
-                        </button>
-                      </div>
-                    )
-                  })}
-                </div>
-              </section>
-            )
-          })}
-        </div>
+        <Weekly />
       ) : (
         <>
           {mode === 1 && (

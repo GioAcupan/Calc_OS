@@ -165,11 +165,11 @@ function Plane({
     >
       <defs>
         <pattern id="grid" x={x} y={y} width={unit} height={unit} patternUnits="userSpaceOnUse">
-          <path d={'M0 ' + unit + 'V0H' + unit} stroke="#d6d9f0" fill="none" strokeWidth="1" />
+          <path d={'M0 ' + unit + 'V0H' + unit} stroke="#2d3c54" fill="none" strokeWidth="1" />
         </pattern>
       </defs>
       <rect width={640} height={400} fill="url(#grid)" />
-      <path d={'M0 ' + y + 'h640M' + x + ' 0v400'} stroke="#9ba2be" fill="none" strokeWidth="1.5" />
+      <path d={'M0 ' + y + 'h640M' + x + ' 0v400'} stroke="#a9afda" fill="none" strokeWidth="1.5" />
       <text x="618" y={y - 9}>
         x
       </text>
@@ -191,7 +191,7 @@ function Mirror() {
     <Frame
       id="strategy"
       title="An integral and its mirror"
-      subtitle="The indigo curve is f(x). Reflect it about x = ½ and stack the two heights."
+      subtitle="The cyan curve is f(x). Reflect it about x = ½ and stack the two heights."
       math={String.raw`f(x)=\frac{x^{${p}}}{x^{${p}}+(1-x)^{${p}}}`}
       readout={
         'p = ' + p + ' · f(' + r + ') = ' + fmt(f(r)) + ' · Reflected = ' + fmt(1 - f(r)) + ' · Sum = 1'
@@ -211,20 +211,20 @@ function Mirror() {
       <Plane x={65} y={342} unit={51}>
         <path d={curve + 'L575 342H65Z'} fill="#6256f33a" />
         {pair && <path d={curve + 'L65 64Z'} fill="#16c79b38" />}
-        <path d={curve} fill="none" stroke="#5147eb" strokeWidth="4" />
+        <path d={curve} fill="none" stroke="#70d6fc" strokeWidth="4" />
         <path
           d={path((x) => [65 + x * 510, 342 - 278 * f(1 - x)])}
           fill="none"
-          stroke="#079980"
+          stroke="#77ebc8"
           strokeWidth="3"
           strokeDasharray="7 7"
         />
-        <path d="M320 64V342 M65 64H575V342" stroke="#989fb8" fill="none" strokeDasharray="5 5" />
-        <line x1={point(r)[0]} x2={point(r)[0]} y1={342} y2={point(r)[1]} stroke="#5147eb" strokeWidth="7" />
+        <path d="M320 64V342 M65 64H575V342" stroke="#a9afda" fill="none" strokeDasharray="5 5" />
+        <line x1={point(r)[0]} x2={point(r)[0]} y1={342} y2={point(r)[1]} stroke="#70d6fc" strokeWidth="7" />
         {pair && (
-          <line x1={point(r)[0]} x2={point(r)[0]} y1={64} y2={point(r)[1]} stroke="#05957c" strokeWidth="7" />
+          <line x1={point(r)[0]} x2={point(r)[0]} y1={64} y2={point(r)[1]} stroke="#77ebc8" strokeWidth="7" />
         )}
-        <circle cx={point(r)[0]} cy={point(r)[1]} r="6" fill="#5147eb" stroke="white" strokeWidth="2" />
+        <circle cx={point(r)[0]} cy={point(r)[1]} r="6" fill="#70d6fc" stroke="white" strokeWidth="2" />
         <text x={42} y={66}>
           1
         </text>
@@ -355,28 +355,28 @@ function Polar() {
     >
       <Plane>
         {[0.25, 0.5, 0.75, 1].map((r) => (
-          <circle key={r} cx={320} cy={200} r={166 * r} stroke="#d0d3e9" fill="none" />
+          <circle key={r} cx={320} cy={200} r={166 * r} stroke="#2d3c54" fill="none" />
         ))}
         <path
           d={path((t) => xy(t * tau), 900)}
-          stroke="#a29de0"
+          stroke="#a9afda"
           fill="none"
           strokeWidth="2"
           strokeDasharray="5 5"
         />
-        <path d={path(remap, 600) + 'L320 200Z'} fill="#5147e329" />
-        <path d={path(remap, 600)} stroke="#5147e6" strokeWidth="3.5" fill="none" />
+        <path d={path(remap, 600) + 'L320 200Z'} fill="#70d6fc29" />
+        <path d={path(remap, 600)} stroke="#70d6fc" strokeWidth="3.5" fill="none" />
         <line
           x1={320}
           y1={200}
           x2={320 + 180 * Math.cos(t)}
           y2={200 - 180 * Math.sin(t)}
-          stroke="#d7892e"
+          stroke="#f1b56d"
           strokeWidth="2"
           strokeDasharray="5 4"
         />
-        <line x1={320} y1={200} x2={x} y2={y} stroke="#078a7b" strokeWidth="3" />
-        <circle cx={x} cy={y} r={7} fill="#0b8975" stroke="white" strokeWidth="2" />
+        <line x1={320} y1={200} x2={x} y2={y} stroke="#77ebc8" strokeWidth="3" />
+        <circle cx={x} cy={y} r={7} fill="#77ebc8" stroke="white" strokeWidth="2" />
       </Plane>
     </Frame>
   )
@@ -419,23 +419,23 @@ function Contours() {
           </button>
         </>
       }
-      tip="At the maximum the indigo level line touches the circle just once. Its normal is parallel to the radius. Move slightly away to see a second intersection appear."
+      tip="At the maximum the cyan level line touches the circle just once. Its normal is parallel to the radius. Move slightly away to see a second intersection appear."
     >
       <Plane unit={37.5}>
         {Array.from({ length: 23 }, (_, i) => (
-          <path key={i} d={line((i - 11) * 34)} stroke="#b5b0fd" strokeWidth="1.3" />
+          <path key={i} d={line((i - 11) * 34)} stroke="#2d3c54" strokeWidth="1.3" />
         ))}
-        <circle cx="320" cy="200" r="150" stroke="#273361" strokeWidth="3" fill="#5147e309" />
-        <path d={line(projection)} stroke="#5147e6" strokeWidth="4" />
-        <path d={'M320 200l' + p + ' ' + -q} stroke="#de8223" strokeWidth="3" />
+        <circle cx="320" cy="200" r="150" stroke="#bda8fc" strokeWidth="3" fill="#70d6fc09" />
+        <path d={line(projection)} stroke="#70d6fc" strokeWidth="4" />
+        <path d={'M320 200l' + p + ' ' + -q} stroke="#f1b56d" strokeWidth="3" />
         <g
           transform={'translate(320 200) rotate(' + (-Math.atan2(1, a) * 180) / Math.PI + ')'}
-          fill="#098875"
+          fill="#77ebc8"
         >
-          <path d="M0 0H105" stroke="#098875" strokeWidth="5" />
+          <path d="M0 0H105" stroke="#77ebc8" strokeWidth="5" />
           <path d="M118 0L102 -9V9Z" />
         </g>
-        <circle cx={320 + p} cy={200 - q} r="7" fill="#5147e6" stroke="white" strokeWidth="2" />
+        <circle cx={320 + p} cy={200 - q} r="7" fill="#70d6fc" stroke="white" strokeWidth="2" />
       </Plane>
     </Frame>
   )
@@ -475,7 +475,7 @@ function Area() {
   return (
     <Frame
       title="Build a Riemann sum"
-      subtitle="Type a real function. Indigo rectangles add area and amber rectangles subtract it."
+      subtitle="Type a real function. Cyan rectangles add area and amber rectangles subtract it."
       id="definite"
       readout={
         issue ||
@@ -531,15 +531,15 @@ function Area() {
               width={540 / n}
               y={Math.min(200, Y(y))}
               height={Math.abs(y * scale)}
-              fill={y < 0 ? '#e69026' : '#544ae8'}
+              fill={y < 0 ? '#f1b56d' : '#70d6fc'}
               fillOpacity=".29"
-              stroke={y < 0 ? '#e69026' : '#544ae8'}
+              stroke={y < 0 ? '#f1b56d' : '#70d6fc'}
             />
           ))}
           <path
             d={path((u) => [50 + u * 540, Y(values[Math.round(u * 1024)])], 1024)}
             fill="none"
-            stroke="#232964"
+            stroke="#bda8fc"
             strokeWidth="3"
           />
           <text x={40} y={227}>
@@ -589,7 +589,7 @@ function Surface() {
     [cut, height] = useState(0.35)
   const drag = useRef({ x: 0, y: 0, a: 0, t: 0 })
   const forms = [
-    'Dashboard peaks',
+    'Twin peaks',
     'Saddle',
     'Paraboloid',
     'Cone',
@@ -673,7 +673,7 @@ function Surface() {
       ctx.strokeStyle = color
       ctx.stroke()
     }
-    ctx.fillStyle = '#414875'
+    ctx.fillStyle = '#d9f6ff'
     ctx.font = 'italic 16px Georgia'
     ;[
       [1.65, 0, 0],
@@ -681,7 +681,7 @@ function Surface() {
       [0, 0, 1.35],
     ].forEach(([x, y, z], i) => {
       const pt = proj(x, y, z)
-      stroke([proj(-x, -y, -z), pt], '#a4abc8', 1)
+      stroke([proj(-x, -y, -z), pt], '#a9afda', 1)
       ctx.fillText('xyz'[i], pt[0] + 6, pt[1])
     })
     const quads: { pts: Pt[]; depth: number }[] = []
@@ -700,7 +700,7 @@ function Surface() {
     const traces: Pt[][] = []
     for (const { pts } of quads.sort((a, b) => b.depth - a.depth)) {
       const z = pts.reduce((s, p) => s + p[3], 0) / 4
-      stroke(pts, '#433cad91', 0.65, `hsl(${240 - 27 * z} 83% ${77 + z * 9}%)`)
+      stroke(pts, '#82daff91', 0.65, `hsl(${214 - 27 * z} 83% ${24 + z * 12}%)`)
       const intersections: Pt[] = []
       pts.forEach((p, i) => {
         const q = pts[(i + 1) % 4]

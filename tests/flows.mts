@@ -42,6 +42,9 @@ try {
   assert.equal(sw[0], 'activated')
   assert(Number(sw[1]) > 30)
   assert.equal(await audio(), null)
+  await p.getByPlaceholder('Your name or nickname').fill('Andi')
+  await click('Start studying')
+  assert.equal((await study()).settings.name, 'Andi')
   await click('Toggle music')
   await p.waitForTimeout(1850)
   const active = await audio()
@@ -137,17 +140,15 @@ try {
     .setInputFiles({ name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from('{}') })
   await p.getByText(/not a valid/).waitFor()
   assert.equal((await study()).settings.name, 'Test')
-  await p
-    .locator('input[type=file]')
-    .setInputFiles({
-      name: 'data.json',
-      mimeType: 'application/json',
-      buffer: (await import('node:fs')).readFileSync(backup!),
-    })
+  await p.locator('input[type=file]').setInputFiles({
+    name: 'data.json',
+    mimeType: 'application/json',
+    buffer: (await import('node:fs')).readFileSync(backup!),
+  })
   await click('Replace & import')
   await p.getByText('Backup imported.').waitFor()
   const restored = await study()
-  assert.equal(restored.settings.name, 'Gio')
+  assert.equal(restored.settings.name, 'Andi')
   assert(restored.read.includes('strategy') && restored.saved.includes('strategy'))
   assert.equal(restored.notes.strategy, 'Pair the mirror integrands.')
   assert.equal(restored.labNotes.length, 1)
@@ -160,6 +161,9 @@ try {
     await visit('lesson/' + t.id)
     await click('Show full solution')
     await click('Check your reasoning')
+    await click('Yes')
+    await click('Choose A')
+    await p.waitForTimeout(90)
     const issues = await p.evaluate(async () => {
       await document.fonts.ready
       return {

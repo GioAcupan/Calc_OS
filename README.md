@@ -2,6 +2,8 @@
 
 A self-contained Calculus II course and practice studio for PLM MTH 1205, with a separate training area for shared Ateneo FTC topics.
 
+[Open CalcOS](https://calc-os-topaz.vercel.app/) · [Study plan](https://calc-os-topaz.vercel.app/#/plan) · [Technique workshop](https://calc-os-topaz.vercel.app/#/techniques)
+
 ![CalcOS dashboard](./CalcOS-preview.png)
 
 ## Deploy on Vercel
@@ -18,25 +20,46 @@ Double-click **Launch CalcOS.cmd** on Windows. It reuses the local server if ava
 
 1. Open [Study plan](http://127.0.0.1:4173/#/plan) and choose **5-hour review**. Budget 280 minutes for five prerequisite lessons and practice, then 20 for the closed-book checkpoint. Rework each miss before starting integration.
 2. During break choose **10-day sprint**. Each four-hour day includes worked examples to reconstruct, deliberate practice, 20 minutes of corrections and an eight-question timed checkpoint. Take breaks outside those four hours. The midterm and final are separate practice sessions.
-3. During term use **Course pace**. Follow the 15-week sequence, or jump to the next lecture in Course map. The 34 core lessons cover integration, curves and surfaces, vectors and motion, and multivariable calculus. Four AYM extensions supplement the syllabus. All three plans share progress.
+3. During term use **Course pace**. In Study plan, **Class notes** follows a suggested order informed by earlier classes. Choose **Syllabus** for the four-unit sequence. Both have 15 editable weeks. Choose **Edit topics** to add, remove or reorder chapters when your class changes direction. The 34 core lessons, five prerequisites and four extensions share reading progress and graded attempts across plans.
 4. On each problem, write the first move and why it works before computing. Check the result by differentiation, a sign test, a limit or a second method. In Notebook record what you missed and the clue that would change your approach. Re-solve from a blank page on a later day.
 5. Use **Practice** for new variants, **Mock exams** for closed-book assessment and **FTC training** for speed on the 20 overlapping lessons. Try for five clean solves out of six in eight minutes on three separate days. Round lengths and mock papers are training choices. Competition-only content outside the course is deferred.
 
 Use Ctrl+K to find a lesson or tool. Try Visual lab when a substitution, trace or constraint is hard to picture. The worksheet print view puts worked answers on a separate page. A lesson checkmark records reading. Only graded attempts contribute to mastery, and hints reduce credit. Multiple correct days matter.
 
+## A four-hour week
+
+| Minutes | Task |
+| ---: | --- |
+| 15 | Recall five rules by solving short problems. |
+| 45 | Reconstruct a derivation. Change one input on a figure, then predict the next value and test the claim. |
+| 45 | Compare two similar expressions, then work through the assigned guided methods. |
+| 45 | Solve ten interleaved problems. Aim for eight without hints. |
+| 45 | Tackle four Nightmare variations without method cues. |
+| 25 | Take a six-question closed-book checkpoint. |
+| 20 | Redo misses on paper, then write a correction note. |
+
+These are suggested time budgets. A completed block contributes its planned minutes. Launch its timer with the time button. Practice submissions mark their own blocks. Check the remaining circles yourself. Changing a week's topics starts a separate checklist. Switching back restores the original one.
+
+**Techniques** includes 70 methods with checked intermediate steps. Guided examples, claim checks and comparisons are ungraded. Use **Solve independently** to earn credit. The 30-minute Nightmare trial chooses six problems from your filtered list. Misses and hinted attempts take priority. Earn **Fluent** with different unassisted problems on two days. A miss or a hint resets that run. Use **FTC training → Train techniques** to restrict the list to shared topics.
+
+**Mock exams** includes a 75-minute class midterm and a 90-minute class final, both with 12 original problems inspired by earlier classes. The full syllabus mocks are separate. These are practice blueprints. Current course coverage, timing and actual assessments may change.
+
+**Sound mixer** offers Blue hour, Far shore and Rain on glass. Ambient sound is opt-in. Use M to toggle it. Chimes, navigation and answer cues have their own switch and level. Choose **Focus reading** or adjust the type size in a chapter.
+
 ## Progress and devices
 
 - To try the phone layout, connect both devices to trusted private Wi-Fi and open **Phone on private Wi-Fi.cmd** on the laptop. On the phone open the displayed Network address ending in port 4174. Other devices that can reach the laptop can view the built app while this preview runs. Press Ctrl+C when done. This local HTTP preview requires the laptop and a network connection. Save a backup before the laptop's network address changes.
+- On a first visit, type a display name or continue as a guest. The name can be edited in Settings. It labels this browser's data. People sharing the same browser profile also share its progress. Use separate browser profiles on a shared computer.
 - Progress is saved locally for the current browser and exact address. Keep using `127.0.0.1:4173` on this laptop. A different host, port, browser or phone starts a different profile. Avoid editing in multiple tabs at once.
 - In **Settings → Backup & transfer** export JSON regularly and before clearing site data. Importing replaces the destination profile. Use a single latest backup when switching devices. Notebook can also export notes. History retains up to 60 sessions and 8,000 attempts, subject to browser storage limits.
-- After the first successful online load and service worker installation, reopen the same address offline. On a phone use the web build at the root of an HTTPS site and add it to the home screen. The laptop loopback address works only on that laptop. No public deployment or automatic cloud sync is configured.
+- After the first successful online load and service worker installation, reopen the same address offline. On a phone use the web build at the root of an HTTPS site and add it to the home screen. The laptop loopback address works only on that laptop. The public site has no automatic cloud sync.
 - To host privately, serve the contents of `dist/` or the extracted **CalcOS-web.zip** from the root of an HTTPS origin. Keep `sw.js` revalidating and preserve the asset paths. Only distribute the web build. Keep the source library and personal backups private.
 
 ## Accuracy and scope
 
 Use exact expressions when possible. The checker evaluates numeric answers within tolerance and compares antiderivatives by differentiating at sample points. Sampling cannot prove equality across a whole domain. Check restrictions, constants and reasoning on paper. The grade planner follows the supplied assessment weights. Its editable 95% goal is a personal target, with no assumed official conversion to 1.0. No score or competition outcome is guaranteed.
 
-The syllabus determines core scope. Original explanations and problem families draw on the supplied Peterson and Leithold material, prerequisite text, AYM reviewers, Stewart and Demidovich. The FTC primer is matched by topic where section numbering differs. The supplied Nahin file was empty. The symmetry and inversion material was written independently. No textbook files are required at runtime.
+The syllabus determines core scope. The class track uses Natividad and Carl’s course notes, AYM midterm slides and finals reviewers to emphasize integration and the applied problems earlier students encountered. Neither track predicts what the professor will cover. Original explanations and problem families draw on the supplied Peterson and Leithold material, prerequisite text, AYM reviewers, Stewart and Demidovich. The FTC primer is matched by topic where section numbering differs. The supplied Nahin file was empty. The symmetry and inversion material was written independently. No textbook files are required at runtime.
 
 ## Development
 
@@ -50,4 +73,4 @@ npm run build
 npm run preview -- --host 127.0.0.1 --port 4173 --strictPort
 ```
 
-With the production preview running, run `npm run qa` and `npm run flows` in a second terminal. They use isolated browser contexts. Screenshots and print output go in `.scratch/qa/`. Change `CALCOS_TEST_URL` or `PW_CHANNEL` to target another preview or browser channel. Run `npm run build` again after editing the app and before using the launcher. The source archive includes a built copy and excludes dependencies, personal data and the reference library.
+With the production preview running, run `npm run qa`, `npm run flows` and `npm run polish` in a second terminal. They use isolated browser contexts. Screenshots and print output go in `.scratch/qa/`. Change `CALCOS_TEST_URL` or `PW_CHANNEL` to target another preview or browser channel. Run `npm run build` again after editing the app and before using the launcher. The source archive includes a built copy and excludes dependencies, personal data and the reference library.

@@ -10,10 +10,8 @@ import {
   Flag,
   Flame,
   Lightbulb,
-  ListChecks,
   RotateCcw,
   Timer,
-  X,
   XCircle,
 } from 'lucide-react'
 import { lookup } from '../data/course'
@@ -40,9 +38,30 @@ import {
 } from '../state'
 import { chime } from '../audio'
 import { Bar, CardTitle, Modal, PageTitle, Ring, useNow } from '../ui'
-import { MathText, Prose } from '../Math'
+import { MathText, Prose, InputHelp } from '../Math'
 import { Printer } from 'lucide-react'
 
+import { methodAt } from '../practice/methods'
+import { methodKey, variations } from '../practice/weeklySets'
+function Reasoning({ q }: { q: Problem }) {
+  return (
+    <>
+      {q.gates?.map((g, i) => (
+        <div key={i} className="reason">
+          <b>
+            {i + 1}. <Prose text={g.ask} />
+          </b>
+          <p>
+            <MathText tex={g.shown} /> · <Prose text={g.explain} />
+          </p>
+        </div>
+      ))}
+      <p>
+        <Prose text={q.why} />
+      </p>
+    </>
+  )
+}
 export function Solution({ q, a }: { q: Problem; a: Attempt }) {
   const witness = a.answer ? grade(q, a.answer).witness : undefined
   return (
@@ -56,9 +75,13 @@ export function Solution({ q, a }: { q: Problem; a: Attempt }) {
       <div className="key-answer">
         {q.choices ? <Prose text={q.result} /> : <MathText tex={q.result} block />}
       </div>
-      <p>
-        <Prose text={q.why} />
-      </p>
+      <Reasoning q={q} />
+      {a.level === 5 && (
+        <button className="text solo" onClick={() => go('techniques/' + methodKey(methodAt(a)))}>
+          Study the technique · {methodAt(a).title}
+          <ChevronRight />
+        </button>
+      )}
     </div>
   )
 }
@@ -197,11 +220,17 @@ function Results({ r }: { r: Run }) {
               r.kind === 'daily' ? a[0].id : r.focus,
               r.items.every((i) => i.level === a[0].level) ? a[0].level : -1,
               r.items.length,
+              variations(r.items),
             )
           }
         >
           New variations <ArrowRight />
         </button>
+        {r.focus.startsWith('week-') && (
+          <button className="text" onClick={() => go('plan')}>
+            Return to week <ArrowRight />
+          </button>
+        )}
         {focus && (
           <button className="text" onClick={() => go('lesson/' + focus.id)}>
             Back to lesson
@@ -221,6 +250,11 @@ function Results({ r }: { r: Run }) {
             <button className="btn tint1" onClick={() => start('drill', weak.id, -1, 4)}>
               Practice this topic <ArrowRight />
             </button>
+            {weak.level === 5 && (
+              <button className="text" onClick={() => go('techniques/' + methodKey(methodAt(weak)))}>
+                Work through this method
+              </button>
+            )}
             <button className="text" onClick={() => go('lesson/' + weak.id)}>
               Revisit lesson
             </button>
@@ -244,24 +278,6 @@ function SessionClock({ r }: { r: Run }) {
       <Timer size={17} />
       {clock(left)}
     </span>
-  )
-}
-function InputHelp({ q }: { q: Problem }) {
-  return (
-    <details className="input-help">
-      <summary>Answer format</summary>
-      <p>
-        {q.samples
-          ? 'Use x and include + C for the general family. The checker compares derivatives at 12 sample points. This is a numerical check, not a proof.'
-          : 'Use an exact expression or round to at least five significant figures with at least five decimal places. Use a period for decimals.'}
-      </p>
-      <p>
-        Use <code>^</code> for powers, <code>*</code> for products and parentheses for grouped denominators.
-        Try <code>sqrt(2)/3</code>, <code>2*pi</code>
-        {q.samples ? ' or ln(abs(x)) + C.' : '.'} Supported functions include sin, cos, tan, sec, asin, acos,
-        atan, exp, ln, sqrt, abs, sinh, cosh and tanh. Angles use radians.
-      </p>
-    </details>
   )
 }
 function Worksheet({ r, close }: { r: Run; close: () => void }) {
@@ -322,9 +338,7 @@ function Worksheet({ r, close }: { r: Run; close: () => void }) {
                 ) : (
                   <MathText tex={q.result} block />
                 )}
-                <p>
-                  <Prose text={q.why} />
-                </p>
+                <Reasoning q={q} />
               </section>
             ))}
           </div>
@@ -475,6 +489,13 @@ function Runner({ r }: { r: Run }) {
               type="button"
               key={j}
               aria-label={'Question ' + (j + 1)}
+              aria-current={j === i ? 'step' : undefined}
+              aria-description={[
+                r.flags.includes(j) ? 'Flagged' : '',
+                r.replies[j]?.trim() ? 'Answered' : 'Unanswered',
+              ]
+                .filter(Boolean)
+                .join(', ')}
               className={
                 (j === i ? 'current ' : r.replies[j]?.trim() ? 'filled ' : '') +
                 (r.flags.includes(j) ? 'flagged' : '')
@@ -482,6 +503,7 @@ function Runner({ r }: { r: Run }) {
               onClick={() => jump(j)}
             >
               {j + 1}
+              {r.flags.includes(j) && <Flag size={16} aria-hidden />}
             </button>
           ))}
           <button className="text" onClick={() => ask('finish')}>
@@ -492,8 +514,10 @@ function Runner({ r }: { r: Run }) {
       <section className="card question" key={i}>
         <div className="toolbar">
           <div className="eyebrow">
-            {test || r.kind === 'moves' ? 'Problem ' + (i + 1) : lookup[item.id].title} ·{' '}
-            {difficulty[item.level]}
+            {test || r.kind === 'moves' || r.kind === 'night' || item.level === 5
+              ? 'Problem ' + (i + 1)
+              : lookup[item.id].title}{' '}
+            · {difficulty[item.level]}
           </div>
           {test ? (
             <button
@@ -573,7 +597,7 @@ function Runner({ r }: { r: Run }) {
                     </button>
                   ))}
                 </div>
-                <InputHelp q={p} />
+                <InputHelp primitive={!!p.samples} />
               </>
             )}
           </div>

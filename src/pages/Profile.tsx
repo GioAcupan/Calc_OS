@@ -1,19 +1,5 @@
 import { lazy, Suspense, useState, type ChangeEvent } from 'react'
-import {
-  ArrowRight,
-  Bookmark,
-  CheckCircle2,
-  ChevronRight,
-  Download,
-  FileDown,
-  Flame,
-  Headphones,
-  NotebookPen,
-  RotateCcw,
-  ShieldCheck,
-  Trophy,
-  Upload,
-} from 'lucide-react'
+import { ArrowRight, ChevronRight, Download, FileDown, NotebookPen, RotateCcw, Upload } from 'lucide-react'
 import {
   accuracy,
   dayKey,
@@ -31,9 +17,10 @@ import {
   useStudy,
   type State,
 } from '../state'
-import { core, group, lookup, topics, units } from '../data/course'
+import { core, group, lookup, units } from '../data/course'
+import { Mixer } from '../Sound'
 import { changeSound } from '../audio'
-import { Bar, CardTitle, Modal, PageTitle, Ring, TopicRow } from '../ui'
+import { CardTitle, Modal, PageTitle, Ring, TopicRow } from '../ui'
 import { SessionList } from './Practice'
 const Past = lazy(() => import('./Solve').then((m) => ({ default: m.Past })))
 const gradeWeights = [
@@ -236,6 +223,11 @@ function Notebook({ param }: { param: string }) {
     miss = mistakes(s)
   const [tab, choose] = useState(param === 'mistakes' ? 'Mistakes' : param === 'labs' ? 'Lab notes' : 'Notes')
   const notes = Object.entries(s.notes).filter(([id, v]) => v.trim() && id !== 'journal' && lookup[id])
+  const corrections = Object.entries(s.notes).filter(([id, v]) => v.trim() && id.startsWith('week:'))
+  const wc = (id: string) => {
+    const [origin, n] = id.slice(5).split('-')
+    return (origin === 'class' ? 'Class notes' : 'Syllabus') + ' · Week ' + n
+  }
   const exportNotes = () =>
     download(
       'CalcOS-notes.md',
@@ -243,6 +235,7 @@ function Notebook({ param }: { param: string }) {
         '# Calculus notebook',
         s.notes.journal ?? '',
         ...notes.map(([id, v]) => '## ' + lookup[id].title + '\n\n' + v),
+        ...corrections.map(([id, v]) => '## ' + wc(id) + '\n\n' + v),
         '## Lab observations',
         ...s.labNotes,
       ].join('\n\n'),
@@ -288,6 +281,17 @@ function Notebook({ param }: { param: string }) {
             <div className="card" key={id}>
               <CardTitle title={lookup[id].title} link="Edit in lesson" path={'lesson/' + id} />
               <p className="raw">{v}</p>
+            </div>
+          ))}
+          {corrections.map(([id, v]) => (
+            <div className="card notes" key={id}>
+              <h3>{wc(id)}</h3>
+              <textarea
+                aria-label={wc(id)}
+                rows={3}
+                value={v}
+                onChange={(e) => set({ notes: { ...s.notes, [id]: e.target.value } })}
+              />
             </div>
           ))}
           {!notes.length && <small>Notes you write inside lessons will also appear here.</small>}
@@ -410,8 +414,6 @@ function Settings() {
           </label>
           {(
             [
-              ['music', 'Ambient music'],
-              ['effects', 'Answer sounds'],
               ['celebrate', 'Math celebrations'],
               ['motion', 'Motion'],
             ] as const
@@ -428,19 +430,7 @@ function Settings() {
               />
             </label>
           ))}
-          <label className="solo">
-            Volume · {opts.volume}%
-            <input
-              type="range"
-              min="0"
-              max="100"
-              value={opts.volume}
-              onChange={(e) => {
-                prefs({ volume: +e.target.value })
-                changeSound()
-              }}
-            />
-          </label>
+          <Mixer />
           <small>System reduced-motion preferences take priority. Music begins after interaction.</small>
         </div>
         <div className="stack">

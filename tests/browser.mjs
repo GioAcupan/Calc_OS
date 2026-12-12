@@ -27,7 +27,7 @@ async function inspect([width, height]) {
   const click = (name) => button(name).click()
   const pages = []
   async function snap(name) {
-    await p.waitForSelector('main h1')
+    await p.waitForSelector(name === 'welcome' ? '.first-night h1' : 'main h1')
     if (name === 'mistakes') await p.waitForSelector('.past')
     await p.evaluate(async () => {
       await document.fonts.ready
@@ -65,7 +65,21 @@ async function inspect([width, height]) {
     if (name) await snap(name)
   }
   await p.goto(host, { waitUntil: 'networkidle' })
+  await snap('welcome')
+  await p.getByPlaceholder('Your name or nickname').fill('Alex')
+  await click('Start studying')
+  await p.waitForSelector('.challenge-tex .katex')
+  await p.evaluate(() => document.fonts.ready)
+  await p.mouse.move(0, 0)
   await snap('home')
+  await click('Explore Trefoil knot')
+  await snap('plot')
+  await p.keyboard.press('Escape')
+  if (width !== 390) {
+    await click('Sound mixer')
+    await snap('sound')
+    await p.keyboard.press('Escape')
+  }
   await click('Course pace')
   await snap('pace')
   await p.keyboard.press('Escape')
@@ -77,12 +91,26 @@ async function inspect([width, height]) {
   await snap('timer')
   await p.keyboard.press('Escape')
   for (const route of ['course', 'course/4', 'plan']) await visit(route)
+  await click('Edit topics')
+  await snap('editweek')
+  await p.keyboard.press('Escape')
+  await p.locator('.stage').nth(2).scrollIntoViewIfNeeded()
+  await snap('weekly')
   await p.locator('.plans button').nth(1).click()
   await snap('sprint')
   await p.locator('.plans button').nth(2).click()
   await snap('review')
   await p.locator('.plans button').first().click()
   await visit('lesson/parts')
+  await click('Go to Interactive figure')
+  await snap('diagram')
+  await click('Choose B')
+  await p.locator('.compare').scrollIntoViewIfNeeded()
+  await snap('comparison')
+  await click('Go to Derivation & claim')
+  await snap('derive')
+  await click('Go to Technique workshop')
+  await snap('guided')
   await click('Show full solution')
   await p.locator('.steps').scrollIntoViewIfNeeded()
   await snap('steps')
@@ -92,6 +120,8 @@ async function inspect([width, height]) {
   await p.getByLabel('Your notes').fill('Revisit boundary terms.')
   await click('Bookmark lesson')
   for (const route of [
+    'techniques',
+    'techniques/forms-0',
     'practice',
     'exams',
     'ftc',

@@ -1,25 +1,21 @@
 import { useState } from 'react'
 import {
   ArrowRight,
-  BookOpen,
-  CheckCircle2,
   ChevronRight,
   Clock3,
   ClipboardList,
-  Flame,
   History,
   Lightbulb,
   RotateCcw,
-  Shuffle,
   Target,
   Timer,
   Trophy,
   Zap,
 } from 'lucide-react'
-import { core, group, lookup, num, topics, units } from '../data/course'
-import { accuracy, current, dueList, go, kinds, mistakes, start, useStudy, type Kind } from '../state'
+import { core, group, lookup, units } from '../data/course'
+import { accuracy, dueList, go, kinds, mistakes, start, useStudy, type Kind } from '../state'
 import { difficulty } from '../practice/bank'
-import { CardTitle, PageTitle, Tag } from '../ui'
+import { CardTitle, PageTitle } from '../ui'
 export function SessionList({ only }: { only?: Kind[] }) {
   const s = useStudy()
   const sessions = s.history.filter((r) => !only || only.includes(r.kind))
@@ -53,7 +49,6 @@ export function SessionList({ only }: { only?: Kind[] }) {
   )
 }
 function Config({ param, exam = false }: { param: string; exam?: boolean }) {
-  const s = useStudy()
   const [focus, choose] = useState(lookup[param] ? param : exam ? 'all' : 'unlocked'),
     [level, diff] = useState(-1),
     [count, length] = useState(6)
@@ -64,6 +59,7 @@ function Config({ param, exam = false }: { param: string; exam?: boolean }) {
         Coverage
         <select value={focus} onChange={(e) => choose(e.target.value)}>
           <option value="unlocked">Opened lessons &amp; current topic</option>
+          <option value="week">My current week</option>
           <option value="all">All core lessons</option>
           <option value="overlap">FTC overlap</option>
           <optgroup label="Units">
@@ -95,6 +91,7 @@ function Config({ param, exam = false }: { param: string; exam?: boolean }) {
               </option>
             ))}
             <option value={4}>Stretch</option>
+            <option value={5}>Nightmare</option>
           </select>
         </label>
         {!exam && (
@@ -117,7 +114,7 @@ function Config({ param, exam = false }: { param: string; exam?: boolean }) {
       </div>
       <button
         className="btn primary"
-        onClick={() => start(exam ? 'quiz' : 'drill', focus, level, exam ? 6 : count)}
+        onClick={() => start(exam ? 'quiz' : level === 5 ? 'night' : 'drill', focus, level, exam ? 6 : count)}
       >
         {exam ? 'Start quiz' : 'Start practice'}
         <ArrowRight />
@@ -158,6 +155,29 @@ function Exams() {
           </section>
         ))}
       </div>
+      <section className="past-papers">
+        <h2>From earlier classes</h2>
+        <p>
+          Original papers based on recurring topics in the Natividad and Carl notes and AYM reviewers. Timings
+          are practice targets. Confirm your coverage with your instructor.
+        </p>
+        {(['classmid', 'classfinal'] as const).map((k, i) => (
+          <div className="paper-option" key={k}>
+            <div className="grow">
+              <h3>{kinds[k]}</h3>
+              <p>
+                {i
+                  ? 'Improper and multiple integrals, regions, rotation, work and decomposition.'
+                  : 'Substitution, inverse and hyperbolic forms, sums, definite integrals and parts.'}
+              </p>
+              <small>{i ? 90 : 75} min · 12 problems</small>
+            </div>
+            <button className="btn" onClick={() => start(k)}>
+              Start {i ? 'class final' : 'class midterm'} <ArrowRight />
+            </button>
+          </div>
+        ))}
+      </section>
       <div className="split">
         <Config param="" exam />
         <div className="stack">
@@ -172,7 +192,9 @@ function Exams() {
               responses count as misses.
             </p>
           </div>
-          <SessionList only={['quiz', 'midterm', 'final', 'check']} />
+          <SessionList
+            only={['quiz', 'midterm', 'final', 'check', 'classmid', 'classfinal', 'weekly', 'trial']}
+          />
         </div>
       </div>
     </>
@@ -198,6 +220,9 @@ function FTC() {
           </p>
           <button className="btn primary" onClick={() => start('race', 'overlap', -1, 6)}>
             Start FTC round <ArrowRight />
+          </button>{' '}
+          <button className="btn" onClick={() => go('techniques/ftc')}>
+            Train techniques <Zap />
           </button>
         </div>
       </div>
@@ -286,6 +311,12 @@ export default function Practice({ page, param }: { page: string; param: string 
               desc: '10 decisions · Pick the integration technique',
               I: Lightbulb,
               run: () => start('moves', 'u1', 3, 10),
+            },
+            {
+              title: 'Technique workshop',
+              desc: '70 guided methods · Nightmare sets',
+              I: Zap,
+              run: () => go('techniques'),
             },
             {
               title: 'Mistake review',

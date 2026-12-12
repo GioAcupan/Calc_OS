@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import {
   ArrowRight,
-  BookOpen,
   Bookmark,
   Check,
   ChevronRight,
@@ -15,11 +14,15 @@ import {
   TriangleAlert,
   Trophy,
 } from 'lucide-react'
-import { labFor, lookup, num, review, sprint, topics, unitLabel, units, group, core } from '../data/course'
+import { labFor, lookup, review, sprint, topics, unitLabel, units, group, core } from '../data/course'
 import { lessons } from '../data/lessons'
 import { get, go, set, start, stat, toggle, useStudy } from '../state'
 import { Bar, CardTitle, Meta, PageTitle } from '../ui'
 import { MathText, Prose } from '../Math'
+import { Argument, Tools, Comparison } from './Reading'
+import { Figure } from './Figures'
+import { MethodSection } from './Techniques'
+import { itinerary } from '../data/weekly'
 function Rules() {
   const s = useStudy()
   const [filter, change] = useState('all'),
@@ -130,7 +133,17 @@ function Reader({ id }: { id: string }) {
     done = s.read.includes(id)
   const [shown, reveal] = useState(0),
     [answer, show] = useState(false)
-  const sequence = t.unit === 0 ? review : t.unit === 5 ? group(5) : core
+  const [sideQuiz, place] = useState(false)
+  useEffect(() => {
+    const wide = matchMedia('(min-width: 1061px), (min-width: 876px) and (max-width: 960px)')
+    const sync = () => place(wide.matches && !s.settings.focusReading)
+    sync()
+    wide.addEventListener('change', sync)
+    return () => wide.removeEventListener('change', sync)
+  }, [s.settings.focusReading])
+  const week = itinerary(s)
+  const inWeek = s.mode === 0 && week.list.includes(t)
+  const sequence = inWeek ? week.list : t.unit === 0 ? review : t.unit === 5 ? group(5) : core
   const i = sequence.indexOf(t)
   const next = sequence[i + 1],
     prev = sequence[i - 1]
@@ -138,7 +151,7 @@ function Reader({ id }: { id: string }) {
     const patch = { read: done ? s.read : [...s.read, id] }
     const endDay = s.mode === 1 && t.day === s.day && sprint(s.day).at(-1) === t
     set({ ...patch, last: endDay ? id : (next?.id ?? id) })
-    go(endDay ? 'plan' : next ? 'lesson/' + next.id : t.unit === 0 ? 'plan' : 'exams')
+    go(endDay || (inWeek && !next) ? 'plan' : next ? 'lesson/' + next.id : t.unit === 0 ? 'plan' : 'exams')
   }
   useEffect(() => {
     const state = get()
@@ -156,9 +169,13 @@ function Reader({ id }: { id: string }) {
           </div>
         }
       />
-      <div className="reader split">
+      <div
+        className={'reader split volume ' + (s.settings.focusReading ? 'focus-page' : '')}
+        style={{ '--read': s.settings.readSize + 'px' } as React.CSSProperties}
+      >
         <article className="card chapter">
-          <div className="eyebrow">Lesson {num(t.no)} · The idea</div>
+          <Tools />
+          <div id="intro"></div>
           <h2>
             <Prose text={l.question} />
           </h2>
@@ -174,6 +191,10 @@ function Reader({ id }: { id: string }) {
               <Prose text={p} />
             </p>
           ))}
+          <div id="illustration">
+            <Figure id={id} />
+          </div>
+          <Argument id={id} />
           <div className="application">
             <Lightbulb />
             <div>
@@ -184,7 +205,7 @@ function Reader({ id }: { id: string }) {
             </div>
           </div>
           <hr />
-          <div className="eyebrow">Worked example</div>
+          <h3 id="worked">Worked example</h3>
           <h2 className="prompt">
             <Prose text={l.example} />
           </h2>
@@ -225,7 +246,12 @@ function Reader({ id }: { id: string }) {
             </div>
           </div>
           <hr />
-          <div className="eyebrow">Recall check</div>
+          {!sideQuiz && <Comparison id={id} />}
+          <div id="workshop">
+            <MethodSection id={id} />
+          </div>
+          <hr />
+          <h3 id="recall">Recall check</h3>
           <h2 className="prompt">
             <Prose text={l.recall} />
           </h2>
@@ -264,12 +290,17 @@ function Reader({ id }: { id: string }) {
               </button>
             )}
             <button className="text" onClick={finish}>
-              {done ? 'Continue' : 'Finish & continue'} <ArrowRight />
+              {inWeek && !next ? 'Return to week' : done ? 'Continue' : 'Finish & continue'} <ArrowRight />
             </button>
           </div>
         </article>
         <div className="stack sidecards">
           <section className="card">
+            {inWeek && (
+              <button className="text back" onClick={() => go('plan')}>
+                <ChevronLeft /> Week {s.week} · Study plan
+              </button>
+            )}
             <CardTitle title="Lesson mastery" />
             <div className="toolbar">
               <strong>{stats.strength}%</strong>
@@ -284,6 +315,9 @@ function Reader({ id }: { id: string }) {
                 Configure set
               </button>
             </div>
+            <button className="text solo" onClick={() => start('night', id, 5, 4)}>
+              <Target /> Nightmare set
+            </button>
             {t.day > 0 && (
               <button className="text solo" onClick={() => start('drill', id, 4, 3)}>
                 <Lightbulb />
@@ -317,6 +351,7 @@ function Reader({ id }: { id: string }) {
           <section className="card">
             <NoteInput id={id} />
           </section>
+          {sideQuiz && <Comparison id={id} />}
         </div>
       </div>
     </>
