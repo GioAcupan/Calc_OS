@@ -139,7 +139,7 @@ export function set(patch: Partial<State>) {
   }
   subs.forEach((fn) => fn())
 }
-const subscribe = (fn: () => void) => {
+export const subscribe = (fn: () => void) => {
   subs.add(fn)
   return () => {
     subs.delete(fn)

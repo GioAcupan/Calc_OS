@@ -10,7 +10,7 @@ A self-contained studio for PLM MTH 1205 course and the topics it shares with th
 
 ## Rules
 
-Never publish, stage or copy the source library in docs/. Keep both ignore files. Original lessons must work without a textbook. Use section references appropriate to the supplied edition. Run npm test and npm run build before committing. Keep all personal state local, keep fonts and math offline and preserve saved data on upgrade.
+Never publish, stage or copy the source library in docs/. Keep both ignore files. Original lessons must work without a textbook. Use section references appropriate to the supplied edition. Run npm test and npm run build before committing. Keep progress local by default. The owner can opt into encrypted cloud sync. Keep fonts and math offline and preserve saved data on upgrade.
 
 ## Maintenance guide
 
@@ -21,4 +21,5 @@ Never publish, stage or copy the source library in docs/. Keep both ignore files
 - Each lesson needs an entry in src/data/arguments*.ts and pairs.ts, a working inline figure in src/pages/Figures.tsx and at least one guided method. Use original problems and verify each step. Preserve the ordering of methods within a topic. The last two digits of a level 5 seed encode a method index. Keep guided and independent results separate.
 - Saved items use ID, level and seed. Changes to generator ordering or randomness can change historical questions. Version those changes before shipping. The answer parser uses a restricted grammar. Never evaluate user code. Antiderivative grading is approximate and domain-sensitive.
 - src/state.ts owns the calcos-v1 browser store. Validate transfers in src/backup.ts. Migrate before changing the schema. Keep deadlines absolute across refresh. Grade weights are from the supplied syllabus. The training clock and target percentage are choices.
+- Sync is opt-in for one private profile. Keep .calcos-private/, .env* and .vercel/ out of git, public files, previews and archives. Never print pairing codes or include them in backups. Test with npm run sync:test against a preview using synthetic keys and mocked storage.
 - Run npm run qa, npm run flows and npm run polish against a fresh production build. Check the print preview, long formulas, offline reload and backup round trip. Refresh archives from an explicit allowlist after changes. The web archive should contain the contents of dist only.

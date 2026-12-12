@@ -4,6 +4,13 @@ import { VitePWA } from 'vite-plugin-pwa'
 export default defineConfig({
   plugins: [
     react(),
+    {
+      name: 'protect-private-pairing-file',
+      apply: 'serve',
+      configResolved(config) {
+        config.server.fs.deny.push('**/.calcos-private/**')
+      },
+    },
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['mark.svg'],

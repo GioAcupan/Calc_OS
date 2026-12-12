@@ -60,7 +60,7 @@ export default function Welcome() {
           <small>
             {saveIssue
               ? 'Browser storage is unavailable. Export a backup before leaving.'
-              : 'Your name and progress stay in this browser. Change your name anytime in Settings.'}
+              : 'Your progress stays in this browser unless you turn on sync. Change your name anytime in Settings.'}
           </small>
         </section>
         <figure className="welcome-figure">

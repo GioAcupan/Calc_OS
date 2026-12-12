@@ -12,5 +12,5 @@
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true
   },
-  "include": ["src", "tests/*.ts", "tests/*.mts", "vite.config.ts"]
+  "include": ["src", "api", "tests/*.ts", "tests/*.mts", "vite.config.ts"]
 }

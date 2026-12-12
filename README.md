@@ -8,7 +8,7 @@ A self-contained Calculus II course and practice studio for PLM MTH 1205, with a
 
 ## Deploy on Vercel
 
-Open [Vercel's new project page](https://vercel.com/new) and import `GioAcupan/Calc_OS`. Use the repository root and the `main` branch. The included `vercel.json` selects Vite, runs `npm run build` and serves `dist`. No environment variables are required.
+Open [Vercel's new project page](https://vercel.com/new) and import `GioAcupan/Calc_OS`. Use the repository root and the `main` branch. The included `vercel.json` selects Vite, runs `npm run build` and serves `dist`. Local-only study needs no environment variables. The optional private sync setup is described below.
 
 To bring existing progress to the deployed site, export a backup from the local app in **Settings → Backup & transfer** and import it on the new site.
 
@@ -46,13 +46,27 @@ These are suggested time budgets. A completed block contributes its planned minu
 
 **Sound mixer** offers Blue hour, Far shore and Rain on glass. Ambient sound is opt-in. Use M to toggle it. Chimes, navigation and answer cues have their own switch and level. Choose **Focus reading** or adjust the type size in a chapter.
 
+## Private cloud sync
+
+1. On the laptop open your local **.calcos-private/Connect.html** in the same browser profile that holds your progress. Choose **Connect this browser**, then **Connect and sync**.
+2. In **Settings → Cloud sync → Pair phone**, scan the QR code with the phone camera. Open the link and confirm. You can also enter the recovery code manually under **Cloud sync**.
+3. Changes are saved locally first. The cloud icon shows whether the last sync succeeded. Changes upload in batches while you study, when you mark a lesson read, submit a session, or leave the tab. Before switching, tap the cloud icon and wait for its checkmark. Open or refocus the other device to receive changes. A timed exam keeps its original deadline.
+
+One private profile is available on the hosted site. Keep the pairing page, code and QR private. Anyone with a copy can read and change that profile. Keep a secure copy of the setup page for recovery. The server cannot recover the encryption key. Disconnecting removes the pairing on that browser and leaves progress on both devices and in storage. Importing a JSON backup disconnects that browser first. Audio, reading preferences and focus timers stay per device.
+
+If you work offline, open CalcOS after reconnecting so it can finish the upload. Both devices' attempts, bookmarks and notes merge on reconnection. Concurrent edits to a note are kept together. If both devices change the same grade or active test, Settings asks which to keep. Work on an active set on one device at a time. If cloud storage is unavailable, keep the same browser profile and export a backup.
+
+### Optional setup for your own deployment
+
+Connect a private Vercel Blob store only to the production environment, with the standard server-side Blob credentials. Generate a new local pairing file once with `node scripts/setup-sync.mjs https://your-domain.example/`. Put its printed verifier in the **server-only** production variable `CALCOS_SYNC_VERIFIER` and redeploy. Never publish the generated HTML page, include it in an archive, or expose the credentials through a Vite client variable. The script refuses to replace an existing pairing file. To set up an independent key, use a new empty store. Encryption is performed in the browser and the server allows access to one fixed private file with conditional writes. A static preview or the web ZIP provides local study only.
+
 ## Progress and devices
 
 - To try the phone layout, connect both devices to trusted private Wi-Fi and open **Phone on private Wi-Fi.cmd** on the laptop. On the phone open the displayed Network address ending in port 4174. Other devices that can reach the laptop can view the built app while this preview runs. Press Ctrl+C when done. This local HTTP preview requires the laptop and a network connection. Save a backup before the laptop's network address changes.
-- On a first visit, type a display name or continue as a guest. The name can be edited in Settings. It labels this browser's data. People sharing the same browser profile also share its progress. Use separate browser profiles on a shared computer.
-- Progress is saved locally for the current browser and exact address. Keep using `127.0.0.1:4173` on this laptop. A different host, port, browser or phone starts a different profile. Avoid editing in multiple tabs at once.
+- On a first visit, type a display name or continue as a guest. The name can be edited in Settings. People sharing the same browser profile also share its progress. Use separate browser profiles on a shared computer.
+- By default progress is saved locally for the current browser and exact address. Keep using `127.0.0.1:4173` on this laptop. A different host, port, browser or phone starts a different profile. Avoid editing in multiple tabs at once.
 - In **Settings → Backup & transfer** export JSON regularly and before clearing site data. Importing replaces the destination profile. Use a single latest backup when switching devices. Notebook can also export notes. History retains up to 60 sessions and 8,000 attempts, subject to browser storage limits.
-- After the first successful online load and service worker installation, reopen the same address offline. On a phone use the web build at the root of an HTTPS site and add it to the home screen. The laptop loopback address works only on that laptop. The public site has no automatic cloud sync.
+- After the first successful online load and service worker installation, reopen the same address offline. On a phone use the web build at the root of an HTTPS site and add it to the home screen. The laptop loopback address works only on that laptop. Only paired browsers use automatic cloud sync.
 - To host privately, serve the contents of `dist/` or the extracted **CalcOS-web.zip** from the root of an HTTPS origin. Keep `sw.js` revalidating and preserve the asset paths. Only distribute the web build. Keep the source library and personal backups private.
 
 ## Accuracy and scope
@@ -73,4 +87,4 @@ npm run build
 npm run preview -- --host 127.0.0.1 --port 4173 --strictPort
 ```
 
-With the production preview running, run `npm run qa`, `npm run flows` and `npm run polish` in a second terminal. They use isolated browser contexts. Screenshots and print output go in `.scratch/qa/`. Change `CALCOS_TEST_URL` or `PW_CHANNEL` to target another preview or browser channel. Run `npm run build` again after editing the app and before using the launcher. The source archive includes a built copy and excludes dependencies, personal data and the reference library.
+With the production preview running, run `npm run qa`, `npm run flows`, `npm run polish` and `npm run sync:test` in a second terminal. They use isolated browser contexts. The sync test always uses the local preview on port 4173 and a simulated cloud store. Screenshots and print output go in `.scratch/qa/`. Change `CALCOS_TEST_URL` or `PW_CHANNEL` to target another preview or browser channel. Run `npm run build` again after editing the app and before using the launcher. The source archive includes a built copy and excludes dependencies, personal data and the reference library.

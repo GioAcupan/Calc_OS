@@ -780,8 +780,10 @@ code {
 }
 .navigator .flagged svg {
   position: absolute;
-  top: -5px;
-  right: -4px;
+  top: 0;
+  right: 0;
+  width: 12px;
+  height: 12px;
   color: var(--gold);
   fill: currentColor;
   stroke: var(--bg);

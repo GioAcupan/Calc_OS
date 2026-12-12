@@ -1,7 +1,7 @@
 # CalcOS
 
 ## Platform
-Responsive web PWA. Laptop first, phone for quick recall and review. Deploy at the origin root. No sign-in, backend, remote fonts, analytics or external requests during study.
+Responsive web PWA. Laptop first, phone for quick recall and review. Deploy at the origin root. Works offline and without sign-in. No remote fonts or analytics. Only the owner’s paired devices use the same-origin sync endpoint.
 
 ## Audience
 PLM Calculus II students share a link and bring their own name, pace, prior knowledge and exam schedule. A four-hour week of focused work is normal. Some students train for the overlapping topics of Ateneo FTC.

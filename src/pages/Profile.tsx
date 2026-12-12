@@ -18,6 +18,8 @@ import {
   type State,
 } from '../state'
 import { core, group, lookup, units } from '../data/course'
+import CloudPanel from '../sync/Controls'
+import { disconnect, useCloud } from '../sync/client'
 import { Mixer } from '../Sound'
 import { changeSound } from '../audio'
 import { CardTitle, Modal, PageTitle, Ring, TopicRow } from '../ui'
@@ -381,6 +383,7 @@ function Notebook({ param }: { param: string }) {
   )
 }
 function Settings() {
+  const cloud = useCloud()
   const s = useStudy(),
     opts = s.settings
   const [pending, review] = useState<State | null>(null),
@@ -399,7 +402,7 @@ function Settings() {
   }
   return (
     <>
-      <PageTitle title="Settings" sub="Personalize your study space and manage local data." />
+      <PageTitle title="Settings" sub="Personalize your study space and manage your progress." />
       <div className="pair">
         <div className="card">
           <CardTitle title="Study preferences" />
@@ -434,11 +437,12 @@ function Settings() {
           <small>System reduced-motion preferences take priority. Music begins after interaction.</small>
         </div>
         <div className="stack">
+          <CloudPanel />
           <section className="card">
             <h2>Backup &amp; transfer</h2>
             <p className="solo">
-              This browser holds your progress, notes and settings. To move to another device, export a JSON
-              file here and import it on that device.
+              Keep an extra copy of your progress, notes and settings as a JSON file. Backups exclude your
+              private sync code.
             </p>
             <div className="actions">
               <button
@@ -481,7 +485,8 @@ function Settings() {
         <Modal title="Replace local data?" close={() => review(null)}>
           <p>
             The backup contains {pending.read.length} read lessons and {pending.attempts.length} attempts.
-            Importing replaces this browser’s data, including active practice.
+            Importing replaces this browser’s data, including active practice.{' '}
+            {cloud.linked && 'It also disconnects this device so the import cannot overwrite the cloud copy.'}
           </p>
           <div className="actions">
             <button className="btn" onClick={() => review(null)}>
@@ -490,6 +495,7 @@ function Settings() {
             <button
               className="btn primary"
               onClick={() => {
+                if (cloud.linked) disconnect()
                 set(pending)
                 changeSound()
                 review(null)

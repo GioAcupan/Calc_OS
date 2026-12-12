@@ -35,6 +35,7 @@ import './modules.css'
 import './observatory.css'
 import './book.css'
 import Welcome from './Welcome'
+import { ConnectPrompt, SyncButton } from './sync/Controls'
 
 const Techniques = lazy(() => import('./pages/Techniques'))
 const Course = lazy(() => import('./pages/Course'))
@@ -323,6 +324,7 @@ function App() {
             <kbd>Ctrl K</kbd>
           </button>
           <TimerButton onClick={() => show('timer')} />
+          <SyncButton />
           <Sound />
           <span className="top-divider" />
           <button className="streak" title="Days with a correct solution" onClick={() => go('progress')}>
@@ -365,6 +367,11 @@ function App() {
 }
 function Root() {
   const s = useStudy()
-  return s.settings.welcomed ? <App /> : <Welcome />
+  return (
+    <>
+      {s.settings.welcomed ? <App /> : <Welcome />}
+      <ConnectPrompt />
+    </>
+  )
 }
 createRoot(document.getElementById('root')!).render(<Root />)

@@ -1,6 +1,7 @@
 docs/
 .impeccable/
 .scratch/
+.calcos-private/
 node_modules/
 dist/
 .vercel/

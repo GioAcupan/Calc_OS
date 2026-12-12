@@ -1,0 +1,74 @@
+.sync-panel h2,
+.sync-state,
+.pair-code {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sync-panel h2 {
+  margin-bottom: 14px;
+}
+.sync-panel h2 svg,
+.sync-button.waiting {
+  color: var(--brand);
+}
+.sync-button.current {
+  color: var(--green);
+}
+.sync-button.conflict,
+.sync-button.offline,
+.sync-button.error {
+  color: var(--gold);
+}
+.sync-button.working svg {
+  animation: sync-turn 2s linear infinite;
+}
+@keyframes sync-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.sync-state {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.sync-state strong {
+  font-size: 14px;
+  color: var(--deep);
+}
+.sync-panel .actions {
+  flex-wrap: wrap;
+}
+.pair-qr {
+  display: grid;
+  place-items: center;
+  width: 206px;
+  height: 206px;
+  background: white;
+  margin: 24px auto;
+  border-radius: 10px;
+}
+.pair-code {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  justify-content: space-between;
+  margin: 12px 0;
+  padding: 6px 8px 6px 13px;
+}
+.pair-code code {
+  color: var(--brand);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+@media (max-width: 380px) {
+  .topbar:has(.sync-button) .streak {
+    display: none;
+  }
+}
+@media (max-width: 460px) {
+  .topbar:has(.sync-button) .mobile-brand {
+    font-size: 18px;
+  }
+}
