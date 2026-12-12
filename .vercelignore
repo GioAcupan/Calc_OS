@@ -1,0 +1,16 @@
+docs/
+.impeccable/
+.scratch/
+node_modules/
+dist/
+.vercel/
+.env*
+*.pdf
+*.epub
+*.log
+.vscode/
+.DS_Store
+test-results/
+CalcOS*.zip
+CalcOS-*.json
+CalcOS-notes*.md
