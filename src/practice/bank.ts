@@ -1,3 +1,4 @@
+import { caseAt } from './papers'
 import { methodProblem } from './methods'
 import { kit, type Generator } from './base'
 import { extra } from './extra'
@@ -12,9 +13,18 @@ const advanced = { ...stretch, ...stretchSpace, ...stretchExtra }
 export const bank: Record<string, Generator> = { ...extra, ...integrals, ...geometry, ...fields }
 export type Item = { id: string; seed: number; level: number }
 export function generate({ id, level, seed }: Item) {
+  if (level === 6) return caseAt({ id, level, seed }).make(kit(seed))
   if (level === 5) return methodProblem({ id, level, seed })
   if (level === 3) return move({ id, level, seed })
   if (level === 4 && advanced[id]) return advanced[id](kit(seed), level)
   return bank[id](kit(seed), level)
 }
-export const difficulty = ['Fundamentals', 'Exam', 'Challenge', 'First move', 'Stretch', 'Nightmare']
+export const difficulty = [
+  'Fundamentals',
+  'Exam',
+  'Challenge',
+  'First move',
+  'Stretch',
+  'Nightmare',
+  'Synthesis',
+]

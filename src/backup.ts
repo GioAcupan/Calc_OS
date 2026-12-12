@@ -1,18 +1,24 @@
+import { caseAt } from './practice/papers'
 import { z } from 'zod'
 import { lookup } from './data/course'
 import { upgrade, kinds, type State } from './state'
 const id = z.string().refine((k) => Object.hasOwn(lookup, k))
 const num = z.number().nonnegative().finite()
-const item = z.object({ id, seed: num.int(), level: num.int().max(5) })
-const attempt = item.extend({
-  at: num,
-  ms: num,
-  answer: z.string(),
-  ok: z.boolean(),
-  hint: z.boolean(),
-  xp: num,
-  tag: z.string().optional(),
-})
+const fields = z.object({ id, seed: num.int(), level: num.int().max(6) })
+const validCase = (a: z.infer<typeof fields>) => a.level !== 6 || caseAt(a)?.id === a.id
+const item = fields.refine(validCase)
+const attempt = fields
+  .extend({
+    timed: z.boolean().optional(),
+    at: num,
+    ms: num,
+    answer: z.string(),
+    ok: z.boolean(),
+    hint: z.boolean(),
+    xp: num,
+    tag: z.string().optional(),
+  })
+  .refine(validCase)
 const run = z
   .object({
     uid: num.int(),
@@ -33,6 +39,7 @@ const run = z
   .refine((r) => r.index < r.items.length && r.results.length <= r.items.length)
 const schema = z.object({
   version: z.literal(1),
+  objective: z.object({ key: z.enum(['mid', 'final', 'core', 'ftc']), date: z.iso.date() }).nullable(),
   track: z.enum(['class', 'syllabus']),
   week: num.int().min(1).max(15),
   custom: z.record(z.string(), z.array(id).min(1).max(43)),

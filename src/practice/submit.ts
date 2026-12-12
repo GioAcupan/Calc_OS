@@ -14,7 +14,16 @@ export function submit(expired = false) {
     const ms = r.elapsed
       ? (r.elapsed[i] ?? 0) + (i === r.index ? Math.max(0, now - r.entered) : 0)
       : (now - r.start) / r.items.length
-    return { ...item, answer, at: now, ms, ok, hint: false, xp: points(item, ok, false, s.attempts) }
+    return {
+      ...item,
+      timed: true,
+      answer,
+      at: now,
+      ms,
+      ok,
+      hint: r.hints.includes(i),
+      xp: points(item, ok, r.hints.includes(i), s.attempts),
+    }
   })
   complete(r, answers, true)
 }

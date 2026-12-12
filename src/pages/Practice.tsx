@@ -129,6 +129,16 @@ function Exams() {
         title="Mock exams"
         sub="Solve on paper and enter your final answers. Flag difficult questions and return before time runs out."
       />
+      <button className="link-row paper-invite" onClick={() => go('readiness/paper-mid')}>
+        <Zap />
+        <span className="grow">
+          <b>Synthesis papers</b>
+          <small>
+            Combine techniques on six unseen variations. Repair a wrong step, then try a new problem.
+          </small>
+        </span>
+        <ArrowRight />
+      </button>
       <div className="pair exam-cards">
         {(['midterm', 'final'] as const).map((id, i) => (
           <section key={id} className="card">
@@ -193,7 +203,18 @@ function Exams() {
             </p>
           </div>
           <SessionList
-            only={['quiz', 'midterm', 'final', 'check', 'classmid', 'classfinal', 'weekly', 'trial']}
+            only={[
+              'quiz',
+              'midterm',
+              'final',
+              'check',
+              'classmid',
+              'classfinal',
+              'weekly',
+              'trial',
+              'paper',
+              'blind',
+            ]}
           />
         </div>
       </div>
@@ -220,6 +241,9 @@ function FTC() {
           </p>
           <button className="btn primary" onClick={() => start('race', 'overlap', -1, 6)}>
             Start FTC round <ArrowRight />
+          </button>{' '}
+          <button className="btn" onClick={() => go('readiness/ftc')}>
+            Check readiness <ArrowRight />
           </button>{' '}
           <button className="btn" onClick={() => go('techniques/ftc')}>
             Train techniques <Zap />

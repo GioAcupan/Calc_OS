@@ -21,6 +21,7 @@ import { itinerary, sessions } from '../data/weekly'
 import { Bar, ModeButton } from '../ui'
 import { UnitArt } from '../Art'
 import { Observatory } from '../Observatory'
+const ReadinessLine = lazy(() => import('./Readiness').then((m) => ({ default: m.ReadinessLine })))
 const Challenge = lazy(() => import('./Challenge'))
 export default function Home() {
   const s = useStudy(),
@@ -95,6 +96,9 @@ export default function Home() {
         </div>
         <Observatory />
       </section>
+      <Suspense fallback={null}>
+        <ReadinessLine />
+      </Suspense>
       <div className="tonight">
         <section className="week-at-glance">
           <div className="toolbar">

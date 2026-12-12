@@ -92,6 +92,7 @@ export function combine(base: State, local: State, cloud: State, side?: Side) {
   const s: State = {
     ...cloud,
     run,
+    objective: pick(base.objective, local.objective, cloud.objective, 'Exam date and target'),
     notes,
     guided,
     history: [...sessions.values()].sort((a, b) => (b.end ?? b.start) - (a.end ?? a.start)).slice(0, 60),

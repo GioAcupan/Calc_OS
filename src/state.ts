@@ -17,6 +17,8 @@ export const kinds = {
   moves: 'First moves',
   night: 'Nightmare set',
   trial: 'Nightmare trial',
+  blind: 'Blind check',
+  paper: 'Synthesis paper',
   classmid: 'Class midterm',
   classfinal: 'Class final',
   weekly: 'Weekly checkpoint',
@@ -30,6 +32,7 @@ export interface Attempt extends Item {
   hint: boolean
   xp: number
   tag?: string
+  timed?: boolean
 }
 export interface Run {
   uid: number
@@ -61,7 +64,9 @@ export const preferences = {
   motion: true,
   goal: 95,
 }
+export type Objective = { key: 'mid' | 'final' | 'core' | 'ftc'; date: string }
 export interface State extends Calendar {
+  objective: Objective | null
   guided: Record<string, { seed: number; step: number }>
   version: 1
   settings: typeof preferences
@@ -81,6 +86,7 @@ export interface State extends Calendar {
   labNotes: string[]
 }
 export const empty: State = {
+  objective: null,
   track: 'class',
   week: 1,
   custom: {},
@@ -226,7 +232,19 @@ export function mistakes(s: State) {
 }
 export const dueList = (s: State) => topics.filter((t) => stat(s, t.id).due <= Date.now())
 export const isTest = (kind: Kind) =>
-  ['quiz', 'midterm', 'final', 'race', 'check', 'classmid', 'classfinal', 'weekly', 'trial'].includes(kind)
+  [
+    'quiz',
+    'midterm',
+    'final',
+    'race',
+    'check',
+    'classmid',
+    'classfinal',
+    'weekly',
+    'trial',
+    'blind',
+    'paper',
+  ].includes(kind)
 export const poolFor = (focus: string, s: State) => {
   if (focus === 'week' || focus.startsWith('week-')) return itinerary(s).list
   if (focus === 'unlocked')
@@ -357,10 +375,16 @@ export async function start(kind: Kind, focus = 'all', level = -1, count = 6, sp
     }
   }
   if (!items.length) return
+  const blindMinutes =
+    kind === 'blind' && items.some((a) => a.level === 6)
+      ? await import('./practice/readiness').then((m) => items.reduce((n, a) => n + m.cap(m.skillOf(a)), 0))
+      : items.length * 5
   const ms =
     (
       {
         trial: 30,
+        blind: blindMinutes,
+        paper: items.length * (focus === 'ftc' ? 3 : 6),
         weekly: 25,
         classmid: 75,
         classfinal: 90,
@@ -411,7 +435,7 @@ export function points(item: Item, ok: boolean, hint: boolean, prev: Attempt[]) 
   return ok &&
     !hint &&
     !prev.some((p) => p.id === item.id && p.seed === item.seed && p.level === item.level && p.ok && !p.hint)
-    ? [10, 15, 25, 5, 35, 50][item.level]
+    ? [10, 15, 25, 5, 35, 50, 65][item.level]
     : 0
 }
 export function download(name: string, body: string) {

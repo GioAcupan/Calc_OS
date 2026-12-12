@@ -122,6 +122,9 @@ async function inspect([width, height]) {
   for (const route of [
     'techniques',
     'techniques/forms-0',
+    'readiness',
+    'readiness/paper-ftc',
+    'readiness/mid',
     'practice',
     'exams',
     'ftc',
@@ -188,6 +191,8 @@ async function inspect([width, height]) {
   await click('Submit now')
   await p.waitForSelector('.summary')
   await snap('examresults')
+  await p.locator('.pace-chart').scrollIntoViewIfNeeded()
+  await snap('pacechart')
   await visit('progress', null)
   await click('Sessions')
   await snap('sessions')

@@ -268,6 +268,14 @@ export default function Weekly() {
         Check the numbered circles as you finish reading or correcting. Submitted sets mark their own blocks.
         Only graded answers affect mastery. Breaks are extra.
       </p>
+      <button className="link-row paper-invite" onClick={() => go('readiness/current')}>
+        <Timer />
+        <span className="grow">
+          <b>Check retention</b>
+          <small>Test these techniques on different problems at least 24 hours apart.</small>
+        </span>
+        <ArrowRight />
+      </button>
       <div className="toolbar solo">
         <button className="text" disabled={s.week === 1} onClick={() => next(s.week - 1)}>
           <ArrowLeft />

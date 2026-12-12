@@ -1,5 +1,6 @@
 import { itinerary, sessions } from '../data/weekly'
 import { dayKey, get, start, type State } from '../state'
+import { caseAt, caseItem } from './papers'
 import { byTopic, methodAt, methodItem } from './methods'
 import { fresh, shuffle, rng } from './base'
 import { generate, type Item } from './bank'
@@ -55,7 +56,12 @@ export function variations(source: Item[]) {
   const seen = new Set(source.map(signature))
   return source.map((item) => {
     for (let i = 0; ; i++) {
-      const v = item.level === 5 ? methodItem(methodAt(item)) : { ...item, seed: fresh() }
+      const v =
+        item.level === 6
+          ? caseItem(caseAt(item))
+          : item.level === 5
+            ? methodItem(methodAt(item))
+            : { ...item, seed: fresh() }
       const label = signature(v)
       if (i >= 49 || !seen.has(label)) {
         seen.add(label)

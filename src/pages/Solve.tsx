@@ -41,6 +41,8 @@ import { Bar, CardTitle, Modal, PageTitle, Ring, useNow } from '../ui'
 import { MathText, Prose, InputHelp } from '../Math'
 import { Printer } from 'lucide-react'
 
+import Pace, { PaceClock } from './Pace'
+import { repairPath, freshTest } from '../practice/readiness'
 import { methodAt } from '../practice/methods'
 import { methodKey, variations } from '../practice/weeklySets'
 function Reasoning({ q }: { q: Problem }) {
@@ -89,7 +91,9 @@ export function Past({ a, i }: { a: Attempt; i: number }) {
   const q = generate(a)
   const s = useStudy()
   const [open, show] = useState(false)
-  const existing = s.attempts.find((x) => x.at === a.at && x.seed === a.seed)
+  const existing = s.attempts.find(
+    (x) => x.at === a.at && x.seed === a.seed && x.level === a.level && x.id === a.id,
+  )
   return (
     <div className="past">
       <button className="record" aria-expanded={open} onClick={() => show(!open)}>
@@ -100,7 +104,7 @@ export function Past({ a, i }: { a: Attempt; i: number }) {
           </b>
           <small>
             {difficulty[a.level]} · {clock(a.ms / 1000)}
-            {a.hint ? ' · Hint used' : ''}
+            {a.hint ? (a.timed ? ' · Help or guess' : ' · Hint used') : ''}
           </small>
         </span>
         <span className="given">{a.answer || 'Blank'}</span>
@@ -139,6 +143,9 @@ export function Past({ a, i }: { a: Attempt; i: number }) {
                 ))}
               </select>
             )}
+            <button className="btn compact" onClick={() => go(repairPath(a))}>
+              Rebuild solve <ArrowRight />
+            </button>
             <button className="btn compact" onClick={() => go('lesson/' + a.id)}>
               Review lesson
             </button>
@@ -158,7 +165,7 @@ function Results({ r }: { r: Run }) {
   const a = r.results,
     wrong = a.filter((t) => !t.ok),
     total = earned(a)
-  const secs = Math.round(((r.end ?? r.start) - r.start) / 1000)
+  const secs = Math.round((Math.min(r.end ?? r.start, r.deadline || Infinity) - r.start) / 1000)
   const focus = lookup[r.focus]
   const slowest = a.filter((t) => t.ok && !t.hint).sort((x, y) => y.ms - x.ms)[0]
   const weak = wrong[0] ?? slowest
@@ -181,7 +188,7 @@ function Results({ r }: { r: Run }) {
             {wrong.length
               ? 'Review the first step that went wrong, then retry without help.'
               : a.some((t) => t.hint)
-                ? 'Try a new set without hints to strengthen recall.'
+                ? 'Try a new set without help. Only independent answers count toward readiness.'
                 : 'Come back on another day to check retention.'}
           </p>
           <div className="actions">
@@ -237,7 +244,8 @@ function Results({ r }: { r: Run }) {
           </button>
         )}
       </div>
-      {weak && a.length > 1 && (
+      {r.deadline > 0 && !!a.length && r.elapsed && <Pace run={r} />}
+      {weak && !r.deadline && (
         <section className="card solo">
           <CardTitle title={wrong.length ? 'Repair the first miss' : 'Improve your slowest solve'} />
           <p>
@@ -247,6 +255,12 @@ function Results({ r }: { r: Run }) {
               : 'Find a second route or shorten one algebra step. Keep the result exact.'}
           </p>
           <div className="actions">
+            <button className="btn compact" onClick={() => go(repairPath(weak))}>
+              Rebuild solve <ArrowRight />
+            </button>
+            <button className="text" onClick={() => freshTest(weak)}>
+              Fresh version <ArrowRight />
+            </button>
             <button className="btn tint1" onClick={() => start('drill', weak.id, -1, 4)}>
               Practice this topic <ArrowRight />
             </button>
@@ -445,7 +459,7 @@ function Runner({ r }: { r: Run }) {
       }
       if (
         e.key === 'Enter' &&
-        !(e.target instanceof HTMLElement && e.target.closest('button,a,summary,select'))
+        !(e.target instanceof HTMLElement && e.target.closest('button,a,summary,select,input[type=checkbox]'))
       ) {
         e.preventDefault()
         next()
@@ -511,6 +525,7 @@ function Runner({ r }: { r: Run }) {
           </button>
         </div>
       )}
+      {test && <PaceClock run={r} />}
       <section className="card question" key={i}>
         <div className="toolbar">
           <div className="eyebrow">
@@ -643,6 +658,12 @@ function Runner({ r }: { r: Run }) {
             </button>
           </div>
         )}
+        {test && (
+          <label className="self-audit">
+            <input type="checkbox" checked={hint} onChange={() => updateRun({ hints: toggle(r.hints, i) })} />
+            I guessed or used help{hint && <small>Excluded from readiness and XP</small>}
+          </label>
+        )}
         {result && (
           <div ref={feedback} className="feedback">
             {s.settings.celebrate && result.ok && result.xp > 0 && (
@@ -677,6 +698,12 @@ function Runner({ r }: { r: Run }) {
             {answered} of {r.items.length} answered · {r.flags.length} flagged. Blank answers will count as
             incorrect.
           </p>
+          {!!r.hints.length && (
+            <p>
+              {r.hints.length} marked as guesses or assisted. Correct answers still count toward your raw
+              score. Readiness uses unaided solves.
+            </p>
+          )}
           <div className="actions">
             <button className="btn" onClick={() => ask('')}>
               Keep working

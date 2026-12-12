@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client'
 import { lazy, Suspense, useEffect, useState, useRef, type ComponentType } from 'react'
 import {
+  Gauge,
   LayoutDashboard,
   BookOpen,
   CalendarDays,
@@ -34,9 +35,12 @@ import './styles.css'
 import './modules.css'
 import './observatory.css'
 import './book.css'
+import './readiness.css'
 import Welcome from './Welcome'
 import { ConnectPrompt, SyncButton } from './sync/Controls'
 
+const Readiness = lazy(() => import('./pages/Readiness'))
+const Repair = lazy(() => import('./pages/Repair'))
 const Techniques = lazy(() => import('./pages/Techniques'))
 const Course = lazy(() => import('./pages/Course'))
 const Practice = lazy(() => import('./pages/Practice'))
@@ -46,6 +50,8 @@ const Solve = lazy(() => import('./pages/Solve'))
 const Lesson = lazy(() => import('./pages/Lesson'))
 const screens: Record<string, ComponentType<{ page: string; param: string }>> = {
   dashboard: Home,
+  readiness: Readiness,
+  repair: Repair,
   techniques: Techniques,
   course: Course,
   plan: Course,
@@ -74,6 +80,7 @@ const entries = [
   ['progress', 'Progress', ChartNoAxesColumn],
   ['settings', 'Settings', Settings],
   ['techniques', 'Techniques', Orbit],
+  ['readiness', 'Readiness', Gauge],
 ] as const
 function Finder({ close }: { close: () => void }) {
   const [term, type] = useState('')
@@ -160,14 +167,23 @@ function App() {
     [mobile, drawer] = useState(false),
     [popup, show] = useState('')
   const label =
-    page === 'lesson'
-      ? 'Course map'
-      : page === 'solve'
-        ? 'Practice'
-        : page === 'results'
-          ? 'Session results'
-          : entries.find((e) => e[0] === page)?.[1]
-  const active = page === 'lesson' ? 'course' : page === 'solve' || page === 'results' ? 'practice' : page
+    page === 'repair'
+      ? 'Repair a solve'
+      : page === 'lesson'
+        ? 'Course map'
+        : page === 'solve'
+          ? 'Practice'
+          : page === 'results'
+            ? 'Session results'
+            : entries.find((e) => e[0] === page)?.[1]
+  const active =
+    page === 'repair'
+      ? 'readiness'
+      : page === 'lesson'
+        ? 'course'
+        : page === 'solve' || page === 'results'
+          ? 'practice'
+          : page
   const Screen = screens[page],
     xp = earned(s.attempts),
     level = 1 + Math.floor(xp / 250)
@@ -285,7 +301,7 @@ function App() {
           <h4>Workspace</h4>
           {[0, 1, 2].map(entry)}
           <h4>Training</h4>
-          {[11, 3, 4, 5].map(entry)}
+          {[12, 11, 3, 4, 5].map(entry)}
           <h4>Library</h4>
           {[6, 7, 8, 9].map(entry)}
         </nav>

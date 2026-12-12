@@ -225,6 +225,10 @@ function Notebook({ param }: { param: string }) {
     miss = mistakes(s)
   const [tab, choose] = useState(param === 'mistakes' ? 'Mistakes' : param === 'labs' ? 'Lab notes' : 'Notes')
   const notes = Object.entries(s.notes).filter(([id, v]) => v.trim() && id !== 'journal' && lookup[id])
+  const fixes = Object.entries(s.notes)
+    .filter(([id, v]) => id.startsWith('fix:') && v.trim())
+    .reverse()
+  const fixTitle = (id: string) => lookup[id.slice(4).split('-')[1]]?.title ?? 'Correction'
   const corrections = Object.entries(s.notes).filter(([id, v]) => v.trim() && id.startsWith('week:'))
   const wc = (id: string) => {
     const [origin, n] = id.slice(5).split('-')
@@ -237,6 +241,7 @@ function Notebook({ param }: { param: string }) {
         '# Calculus notebook',
         s.notes.journal ?? '',
         ...notes.map(([id, v]) => '## ' + lookup[id].title + '\n\n' + v),
+        ...fixes.map(([id, v]) => '## ' + fixTitle(id) + ' · Correction\n\n' + v),
         ...corrections.map(([id, v]) => '## ' + wc(id) + '\n\n' + v),
         '## Lab observations',
         ...s.labNotes,
@@ -282,6 +287,16 @@ function Notebook({ param }: { param: string }) {
           {notes.map(([id, v]) => (
             <div className="card" key={id}>
               <CardTitle title={lookup[id].title} link="Edit in lesson" path={'lesson/' + id} />
+              <p className="raw">{v}</p>
+            </div>
+          ))}
+          {fixes.map(([id, v]) => (
+            <div className="card notes" key={id}>
+              <CardTitle
+                title={fixTitle(id) + ' · Correction'}
+                link="Rebuild solve"
+                path={'repair/' + id.slice(4)}
+              />
               <p className="raw">{v}</p>
             </div>
           ))}

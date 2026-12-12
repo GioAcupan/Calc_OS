@@ -26,6 +26,18 @@ Double-click **Launch CalcOS.cmd** on Windows. It reuses the local server if ava
 
 Use Ctrl+K to find a lesson or tool. Try Visual lab when a substitution, trace or constraint is hard to picture. The worksheet print view puts worked answers on a separate page. A lesson checkmark records reading. Only graded attempts contribute to mastery, and hints reduce credit. Multiple correct days matter.
 
+## Train for a specific exam
+
+Open [Readiness](https://calc-os-topaz.vercel.app/#/readiness) after studying a lesson. Choose **Set exam date** to target the class midterm, class final, full syllabus final or FTC overlap. The dashboard links to your next recommended session. The date is optional. Without it, choose your current week, your plan to date, the due queue or a broader selection. Adjust your weekly topics to follow your instructor. The mock and synthesis papers each retain their own fixed coverage.
+
+1. **Take a blind check.** Work on paper without reference material. Up to four problems appear with their methods hidden. Mark any guessed or assisted answers before submitting. They keep their raw score and earn no readiness credit or XP.
+2. **Review your pace.** Select a bar on the time chart. Use **Rebuild solve** to check the intermediate steps on a Nightmare or synthesis problem. Write down the clue you missed. Find your correction in Notebook. Guided steps are ungraded.
+3. **Try a fresh version.** A correct timed solve within pace starts the sequence. Pass a different version after at least 24 hours to earn Retained. Rechecks come after 3, 7 and then 14 days. A miss, hint, marked guess or over-time test answer resets this technique. A gap over 30 days restarts the sequence. Repeated versions from the last six distinct attempts cannot advance it. Retained is a stricter standard than Fluent.
+4. **Combine methods.** Four synthesis papers draw six problems from eight families each. Allow 36 minutes for a class or syllabus paper and 18 minutes for FTC. The targets are five minutes per Nightmare problem, six per synthesis problem and three per FTC synthesis problem. Only the full session has a hard cutoff.
+5. **Repeat under test conditions.** The exam plan tracks retained techniques, all eight retained synthesis families, two days with perfect synthesis papers, and two days reaching your grade planner target on full mocks. FTC uses three days of at least five correct in six questions over eight minutes. For each full test the last attempt on a given day counts. Below-target scores break the sequence. Identical papers cannot earn multiple days. The benchmark uses saved sessions from the past 30 days.
+
+These checks measure consistency on the app’s problem families. They cannot grade your written justification or predict unseen exam questions. Check domains, notation and completeness yourself. Timing and spacing are training choices. Update both devices before resuming a new kind of test through sync.
+
 ## A four-hour week
 
 | Minutes | Task |
@@ -87,4 +99,4 @@ npm run build
 npm run preview -- --host 127.0.0.1 --port 4173 --strictPort
 ```
 
-With the production preview running, run `npm run qa`, `npm run flows`, `npm run polish` and `npm run sync:test` in a second terminal. They use isolated browser contexts. The sync test always uses the local preview on port 4173 and a simulated cloud store. Screenshots and print output go in `.scratch/qa/`. Change `CALCOS_TEST_URL` or `PW_CHANNEL` to target another preview or browser channel. Run `npm run build` again after editing the app and before using the launcher. The source archive includes a built copy and excludes dependencies, personal data and the reference library.
+With the production preview running, run `npm run qa`, `npm run flows`, `npm run polish`, `npm run readiness:test` and `npm run sync:test` in a second terminal. They use isolated browser contexts. The sync test always uses the local preview on port 4173 and a simulated cloud store. Screenshots and print output go in `.scratch/qa/`. Change `CALCOS_TEST_URL` or `PW_CHANNEL` to target another preview or browser channel. Run `npm run build` again after editing the app and before using the launcher. The source archive includes a built copy and excludes dependencies, personal data and the reference library.
