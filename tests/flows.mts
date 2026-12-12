@@ -32,6 +32,8 @@ async function answer() {
 }
 try {
   await p.goto(host, { waitUntil: 'networkidle' })
+  // Registration can be ready while the browser is still activating the worker.
+  await p.waitForFunction(async () => (await navigator.serviceWorker.ready).active?.state === 'activated')
   const sw = await p.evaluate(async () => {
     const r = await navigator.serviceWorker.ready
     const keys = await caches.keys()
