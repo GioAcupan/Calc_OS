@@ -16,9 +16,9 @@ import { Prose, MathText } from '../Math'
 import { chime } from '../audio'
 import { comparison } from '../data/pairs'
 
-export function Comparison({ id }: { id: string }) {
+export function Comparison({ id, pairs = comparison }: { id: string; pairs?: typeof comparison }) {
   const [answer, choose] = useState('')
-  const { prompt, formulas, correct, why } = comparison[id]
+  const { prompt, formulas, correct, why } = pairs[id]
   const letters = ['A', 'B']
   return (
     <section className="compare" aria-label="Compare the pair">
@@ -128,7 +128,7 @@ export function Argument({ id }: { id: string }) {
     </section>
   )
 }
-const sections = [
+const defaultSections = [
   ['intro', 'Core idea'],
   ['illustration', 'Interactive figure'],
   ['argument', 'Derivation & claim'],
@@ -136,7 +136,8 @@ const sections = [
   ['workshop', 'Technique workshop'],
   ['recall', 'Recall & practice'],
 ]
-export function Tools() {
+export const withUPD = [...defaultSections.slice(0, 5), ['upd-exercise', 'UPD practice'], defaultSections[5]]
+export function Tools({ sections = defaultSections }: { sections?: string[][] }) {
   const { settings: s } = useStudy()
   const [at, mark] = useState(0),
     [open, toggle] = useState(false)
@@ -160,7 +161,7 @@ export function Tools() {
       cancelAnimationFrame(frame)
       removeEventListener('scroll', schedule)
     }
-  }, [])
+  }, [sections])
   return (
     <div className="reading-tools">
       <div className="reader-nav">

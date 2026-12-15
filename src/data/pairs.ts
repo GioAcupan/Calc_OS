@@ -345,11 +345,13 @@ This covers $x^2\le y$ in the unit square. Its area is $\int_0^1\sqrt y\,dy=2/3$
 For a fixed height, $y\le x^2$ requires $x\ge\sqrt y$ in this quadrant. Integrating $1-\sqrt y$ gives $1/3$.
 `
 
-export const comparison: Record<
-  string,
-  { prompt: string; formulas: string[]; correct: string; why: string[] }
-> = {}
-for (const chunk of source.trim().split(/\n\s*\n/)) {
-  const [id, prompt, a, b, correct, ...why] = chunk.split('\n')
-  comparison[id] = { prompt, formulas: [a, b], correct, why }
+export function parseComparisons(source: string) {
+  const comparison: Record<string, { prompt: string; formulas: string[]; correct: string; why: string[] }> =
+    {}
+  for (const chunk of source.trim().split(/\n\s*\n/)) {
+    const [id, prompt, a, b, correct, ...why] = chunk.split('\n')
+    comparison[id] = { prompt, formulas: [a, b], correct, why }
+  }
+  return comparison
 }
+export const comparison = parseComparisons(source)

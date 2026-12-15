@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client'
 import { lazy, Suspense, useEffect, useState, useRef, type ComponentType } from 'react'
 import {
+  GraduationCap,
   Gauge,
   LayoutDashboard,
   BookOpen,
@@ -24,6 +25,7 @@ import {
   ChevronRight,
   Clock3,
 } from 'lucide-react'
+import { electives, elective } from './upd/catalog'
 import { topics, units, lookup } from './data/course'
 import { useStudy, go, get, streak, earned, saveIssue, mistakes, clock, isTest } from './state'
 import { Modal, Timer, remaining, useNow } from './ui'
@@ -39,6 +41,7 @@ import './readiness.css'
 import Welcome from './Welcome'
 import { ConnectPrompt, SyncButton } from './sync/Controls'
 
+const UPD = lazy(() => import('./upd/UPD'))
 const Readiness = lazy(() => import('./pages/Readiness'))
 const Repair = lazy(() => import('./pages/Repair'))
 const Techniques = lazy(() => import('./pages/Techniques'))
@@ -50,6 +53,7 @@ const Solve = lazy(() => import('./pages/Solve'))
 const Lesson = lazy(() => import('./pages/Lesson'))
 const screens: Record<string, ComponentType<{ page: string; param: string }>> = {
   dashboard: Home,
+  upd: UPD,
   readiness: Readiness,
   repair: Repair,
   techniques: Techniques,
@@ -81,12 +85,20 @@ const entries = [
   ['settings', 'Settings', Settings],
   ['techniques', 'Techniques', Orbit],
   ['readiness', 'Readiness', Gauge],
+  ['upd', 'UPD Math 22', GraduationCap],
 ] as const
 function Finder({ close }: { close: () => void }) {
   const [term, type] = useState('')
   const q = term.trim().toLowerCase()
   const rows = [
     ...entries.map(([p, label, I]) => ({ path: p, label, I, desc: 'Workspace' })),
+    ...electives.map((t) => ({
+      path: 'upd/' + t.id,
+      label: t.title,
+      I: GraduationCap,
+      desc: 'UPD · Optional · ' + t.source,
+      source: t.summary,
+    })),
     ...topics.map((t) => ({
       path: 'lesson/' + t.id,
       label: t.title,
@@ -226,7 +238,12 @@ function App() {
     }
   }, [])
   useEffect(() => {
-    document.title = (page === 'lesson' ? (lookup[param]?.title ?? 'Lesson') : label) + ' · CalcOS'
+    document.title =
+      (page === 'lesson'
+        ? (lookup[param.split('~')[0]]?.title ?? 'Lesson')
+        : page === 'upd'
+          ? (elective(param)?.title ?? label)
+          : label) + ' · CalcOS'
   }, [page, param, label])
   useEffect(() => {
     document.documentElement.classList.toggle('reduce', !s.settings.motion)
@@ -303,7 +320,7 @@ function App() {
           <h4>Training</h4>
           {[12, 11, 3, 4, 5].map(entry)}
           <h4>Library</h4>
-          {[6, 7, 8, 9].map(entry)}
+          {[13, 6, 7, 8, 9].map(entry)}
         </nav>
         <div className="rail-end">
           {entry(10)}

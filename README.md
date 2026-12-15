@@ -26,6 +26,16 @@ Double-click **Launch CalcOS.cmd** on Windows. It reuses the local server if ava
 
 Use Ctrl+K to find a lesson or tool. Try Visual lab when a substitution, trace or constraint is hard to picture. The worksheet print view puts worked answers on a separate page. A lesson checkmark records reading. Only graded attempts contribute to mastery, and hints reduce credit. Multiple correct days matter.
 
+## Explore UP Diliman Math 22
+
+Open [UPD Math 22](https://calc-os-topaz.vercel.app/#/upd) under Library, or use More on a phone. You can also find optional chapters with Ctrl+K.
+
+- **[In your course](https://calc-os-topaz.vercel.app/#/upd/shared)** jumps to extra practice in 24 core lessons and two AYM extensions. Math 22 chapters 1 and 3–7 add techniques, curves, surfaces, vector geometry and motion. The supplied Math 21 lectures 4.1–4.6 support antiderivatives, accumulation, area and volume. Try [changing the trig powers](https://calc-os-topaz.vercel.app/#/lesson/powers~upd), then use **Quiz me** to hide the method.
+- **Optional lessons** covers Math 22 §§2.1–2.9 on sequences and series, §7.3 on the moving frame, and two applications from Math 21 lecture 4.7 on slicing and the integral mean value theorem. Each lesson includes a figure, a worked example, a comparison, two linked questions and a recall check. The section numbers refer to the supplied UP Diliman Institute of Mathematics module and lecture handouts. All explanations and problem variations are original.
+- **New numbers** changes the example. Answer both questions correctly on the first try without hints or reveals to earn a check. **Mixed review** takes six single questions from the tab you choose. Submitted steps and the latest review in each tab survive reloads. Starting a new review replaces the previous one for that tab.
+
+UPD reading, solutions and reviews have their own progress. They leave your PLM plans, XP, grade targets, exam readiness and FTC rounds unchanged. Notes appear in Notebook. UPD progress uses the same local save, JSON backup and optional private sync as the rest of CalcOS.
+
 ## Train for a specific exam
 
 Open [Readiness](https://calc-os-topaz.vercel.app/#/readiness) after studying a lesson. Choose **Set exam date** to target the class midterm, class final, full syllabus final or FTC overlap. The dashboard links to your next recommended session. The date is optional. Without it, choose your current week, your plan to date, the due queue or a broader selection. Adjust your weekly topics to follow your instructor. The mock and synthesis papers each retain their own fixed coverage.
@@ -99,4 +109,4 @@ npm run build
 npm run preview -- --host 127.0.0.1 --port 4173 --strictPort
 ```
 
-With the production preview running, run `npm run qa`, `npm run flows`, `npm run polish`, `npm run readiness:test` and `npm run sync:test` in a second terminal. They use isolated browser contexts. The sync test always uses the local preview on port 4173 and a simulated cloud store. Screenshots and print output go in `.scratch/qa/`. Change `CALCOS_TEST_URL` or `PW_CHANNEL` to target another preview or browser channel. Run `npm run build` again after editing the app and before using the launcher. The source archive includes a built copy and excludes dependencies, personal data and the reference library.
+With the production preview running, run `npm run qa`, `npm run flows`, `npm run polish`, `npm run readiness:test`, `npm run upd:test` and `npm run sync:test` in a second terminal. They use isolated browser contexts. The sync test always uses the local preview on port 4173 and a simulated cloud store. Screenshots and print output go in `.scratch/qa/`. Change `CALCOS_TEST_URL` or `PW_CHANNEL` to target another preview or browser channel. Run `npm run build` again after editing the app and before using the launcher. The source archive includes a built copy and excludes dependencies, personal data and the reference library.

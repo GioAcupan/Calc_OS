@@ -133,6 +133,15 @@ function CourseMap({ param }: { param: string }) {
             />
           ))}
       </div>
+      <div className="toolbar card">
+        <div>
+          <h3>UPD Math 22</h3>
+          <small>Optional chapters and extra problems inside shared lessons</small>
+        </div>
+        <button className="text" onClick={() => go('upd')}>
+          Explore UPD <ArrowRight />
+        </button>
+      </div>
       <details className="card references">
         <summary>Course sources &amp; scope</summary>
         <p>
@@ -153,6 +162,10 @@ function CourseMap({ param }: { param: string }) {
           Natividad and Carl’s notes (pp. 1–68) guide the integration sequence. The AYM midterm slides and the
           two finals reviewers guide the practice emphasis. These materials document previous classes. Your
           instructor sets the actual coverage. Exercises are independently written.
+        </p>
+        <p>
+          UP Diliman’s Elementary Analysis II module and Math 21–22 handouts inform the optional UPD lessons
+          and the extra problems in shared chapters. These original variations have separate progress.
         </p>
         <p>
           Use CalcOS to learn and rehearse. Follow the syllabus declaration requirements for any AI assistance

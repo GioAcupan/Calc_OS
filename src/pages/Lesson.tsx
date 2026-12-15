@@ -19,7 +19,10 @@ import { lessons } from '../data/lessons'
 import { get, go, set, start, stat, toggle, useStudy } from '../state'
 import { Bar, CardTitle, Meta, PageTitle } from '../ui'
 import { MathText, Prose } from '../Math'
-import { Argument, Tools, Comparison } from './Reading'
+import { PairExercise } from '../upd/Practice'
+import { TrigPanel } from '../upd/TrigPanel'
+import { shared } from '../upd/shared'
+import { Argument, Tools, Comparison, withUPD } from './Reading'
 import { Figure } from './Figures'
 import { MethodSection } from './Techniques'
 import { itinerary } from '../data/weekly'
@@ -125,7 +128,20 @@ export function NoteInput({ id }: { id: string }) {
     </div>
   )
 }
-function Reader({ id }: { id: string }) {
+function Reader({ id, jump }: { id: string; jump: boolean }) {
+  const extra = shared[id]
+  useEffect(() => {
+    if (!jump || !extra) return
+    let cancelled = false
+    document.fonts.ready.then(() =>
+      requestAnimationFrame(() => {
+        if (!cancelled) document.getElementById('upd-exercise')?.scrollIntoView()
+      }),
+    )
+    return () => {
+      cancelled = true
+    }
+  }, [jump, extra])
   const s = useStudy(),
     t = lookup[id],
     l = lessons[id]
@@ -174,7 +190,7 @@ function Reader({ id }: { id: string }) {
         style={{ '--read': s.settings.readSize + 'px' } as React.CSSProperties}
       >
         <article className="card chapter">
-          <Tools />
+          <Tools sections={extra ? withUPD : undefined} />
           <div id="intro"></div>
           <h2>
             <Prose text={l.question} />
@@ -251,6 +267,26 @@ function Reader({ id }: { id: string }) {
             <MethodSection id={id} />
           </div>
           <hr />
+          {extra && (
+            <>
+              <section id="upd-exercise" className="upd-inset">
+                <div className="toolbar">
+                  <span className="eyebrow">UPD · Extra practice</span>
+                  <button className="text" onClick={() => go('upd/shared')}>
+                    All shared topics <ChevronRight />
+                  </button>
+                </div>
+                <h2>{extra.title}</h2>
+                <p>
+                  <Prose text={extra.idea} />
+                </p>
+                {id === 'powers' && <TrigPanel />}
+                <PairExercise id={id} make={extra.make} />
+                <small>{extra.source}</small>
+              </section>
+              <hr />
+            </>
+          )}
           <h3 id="recall">Recall check</h3>
           <h2 className="prompt">
             <Prose text={l.recall} />
@@ -281,7 +317,10 @@ function Reader({ id }: { id: string }) {
           </div>
           <hr />
           <h4>Section references</h4>
-          <p className="ref-text">{t.source}</p>
+          <p className="ref-text">
+            {t.source}
+            {extra && ' · UPD ' + extra.source}
+          </p>
           <div className="toolbar end-row">
             {prev && (
               <button className="text" onClick={() => go('lesson/' + prev.id)}>
@@ -315,6 +354,14 @@ function Reader({ id }: { id: string }) {
                 Configure set
               </button>
             </div>
+            {extra && (
+              <button
+                className="text solo"
+                onClick={() => document.getElementById('upd-exercise')?.scrollIntoView()}
+              >
+                <ChevronRight /> UPD practice
+              </button>
+            )}
             <button className="text solo" onClick={() => start('night', id, 5, 4)}>
               <Target /> Nightmare set
             </button>
@@ -358,10 +405,11 @@ function Reader({ id }: { id: string }) {
   )
 }
 export default function Lesson({ page, param }: { page: string; param: string }) {
+  const [id, place] = param.split('~')
   return page === 'formulas' ? (
     <Rules />
-  ) : lookup[param] ? (
-    <Reader id={param} />
+  ) : Object.hasOwn(lookup, id) ? (
+    <Reader id={id} jump={place === 'upd'} />
   ) : (
     <button className="btn" onClick={() => go('course')}>
       Back to course

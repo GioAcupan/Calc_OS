@@ -17,6 +17,7 @@ import {
   useStudy,
   type State,
 } from '../state'
+import { elective } from '../upd/catalog'
 import { core, group, lookup, units } from '../data/course'
 import CloudPanel from '../sync/Controls'
 import { disconnect, useCloud } from '../sync/client'
@@ -224,7 +225,8 @@ function Notebook({ param }: { param: string }) {
   const s = useStudy(),
     miss = mistakes(s)
   const [tab, choose] = useState(param === 'mistakes' ? 'Mistakes' : param === 'labs' ? 'Lab notes' : 'Notes')
-  const notes = Object.entries(s.notes).filter(([id, v]) => v.trim() && id !== 'journal' && lookup[id])
+  const noteTitle = (id: string) => (id.startsWith('upd:') ? elective(id.slice(4))?.title : lookup[id]?.title)
+  const notes = Object.entries(s.notes).filter(([id, v]) => v.trim() && noteTitle(id))
   const fixes = Object.entries(s.notes)
     .filter(([id, v]) => id.startsWith('fix:') && v.trim())
     .reverse()
@@ -240,7 +242,7 @@ function Notebook({ param }: { param: string }) {
       [
         '# Calculus notebook',
         s.notes.journal ?? '',
-        ...notes.map(([id, v]) => '## ' + lookup[id].title + '\n\n' + v),
+        ...notes.map(([id, v]) => '## ' + noteTitle(id) + '\n\n' + v),
         ...fixes.map(([id, v]) => '## ' + fixTitle(id) + ' · Correction\n\n' + v),
         ...corrections.map(([id, v]) => '## ' + wc(id) + '\n\n' + v),
         '## Lab observations',
@@ -286,7 +288,11 @@ function Notebook({ param }: { param: string }) {
           </div>
           {notes.map(([id, v]) => (
             <div className="card" key={id}>
-              <CardTitle title={lookup[id].title} link="Edit in lesson" path={'lesson/' + id} />
+              <CardTitle
+                title={noteTitle(id)!}
+                link="Edit in lesson"
+                path={id.startsWith('upd:') ? 'upd/' + id.slice(4) : 'lesson/' + id}
+              />
               <p className="raw">{v}</p>
             </div>
           ))}
