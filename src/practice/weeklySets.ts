@@ -57,11 +57,13 @@ export function variations(source: Item[]) {
   return source.map((item) => {
     for (let i = 0; ; i++) {
       const v =
-        item.level === 6
-          ? caseItem(caseAt(item))
-          : item.level === 5
-            ? methodItem(methodAt(item))
-            : { ...item, seed: fresh() }
+        item.level === 7
+          ? { id: item.id, level: 7, seed: Math.floor(fresh() / 100) * 100 + (item.seed % 100) }
+          : item.level === 6
+            ? caseItem(caseAt(item))
+            : item.level === 5
+              ? methodItem(methodAt(item))
+              : { ...item, seed: fresh() }
       const label = signature(v)
       if (i >= 49 || !seen.has(label)) {
         seen.add(label)

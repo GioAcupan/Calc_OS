@@ -162,7 +162,7 @@ export function ModeButton() {
                       [
                         '15 four-hour weeks · Two routes',
                         '4 hours a day · All four units',
-                        'Prerequisites · Includes a 20-minute check',
+                        'Two 4-hour sessions · 16 skills and two checks',
                       ][i]
                     }
                   </small>

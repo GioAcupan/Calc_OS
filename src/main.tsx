@@ -39,6 +39,7 @@ import './observatory.css'
 import './book.css'
 import './readiness.css'
 import Welcome from './Welcome'
+import { units as reviewUnits } from './review/catalog'
 import { ConnectPrompt, SyncButton } from './sync/Controls'
 
 const UPD = lazy(() => import('./upd/UPD'))
@@ -59,6 +60,7 @@ const screens: Record<string, ComponentType<{ page: string; param: string }>> = 
   techniques: Techniques,
   course: Course,
   plan: Course,
+  review: lazy(() => import('./pages/Review')),
   practice: Practice,
   exams: Practice,
   ftc: Practice,
@@ -92,6 +94,13 @@ function Finder({ close }: { close: () => void }) {
   const q = term.trim().toLowerCase()
   const rows = [
     ...entries.map(([p, label, I]) => ({ path: p, label, I, desc: 'Workspace' })),
+    { path: 'review', label: '8-hour review', I: CalendarDays, desc: 'Study plan · Foundations' },
+    ...reviewUnits.map((u) => ({
+      path: 'review/' + u.key,
+      label: u.title,
+      desc: 'Foundations · ' + u.cue,
+      I: BookOpen,
+    })),
     ...electives.map((t) => ({
       path: 'upd/' + t.id,
       label: t.title,
@@ -179,23 +188,27 @@ function App() {
     [mobile, drawer] = useState(false),
     [popup, show] = useState('')
   const label =
-    page === 'repair'
-      ? 'Repair a solve'
-      : page === 'lesson'
-        ? 'Course map'
-        : page === 'solve'
-          ? 'Practice'
-          : page === 'results'
-            ? 'Session results'
-            : entries.find((e) => e[0] === page)?.[1]
+    page === 'review'
+      ? '8-hour review'
+      : page === 'repair'
+        ? 'Repair a solve'
+        : page === 'lesson'
+          ? 'Course map'
+          : page === 'solve'
+            ? 'Practice'
+            : page === 'results'
+              ? 'Session results'
+              : entries.find((e) => e[0] === page)?.[1]
   const active =
-    page === 'repair'
-      ? 'readiness'
-      : page === 'lesson'
-        ? 'course'
-        : page === 'solve' || page === 'results'
-          ? 'practice'
-          : page
+    page === 'review'
+      ? 'plan'
+      : page === 'repair'
+        ? 'readiness'
+        : page === 'lesson'
+          ? 'course'
+          : page === 'solve' || page === 'results'
+            ? 'practice'
+            : page
   const Screen = screens[page],
     xp = earned(s.attempts),
     level = 1 + Math.floor(xp / 250)

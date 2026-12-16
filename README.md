@@ -18,13 +18,31 @@ Double-click **Launch CalcOS.cmd** on Windows. It reuses the local server if ava
 
 ## Your first week
 
-1. Open [Study plan](http://127.0.0.1:4173/#/plan) and choose **5-hour review**. Budget 280 minutes for five prerequisite lessons and practice, then 20 for the closed-book checkpoint. Rework each miss before starting integration.
+1. Open [8-hour review](https://calc-os-topaz.vercel.app/#/review) and choose **Use as my study plan** to continue from your dashboard. You can also open a single skill from **Prerequisites** in any Calculus II lesson.
 2. During break choose **10-day sprint**. Each four-hour day includes worked examples to reconstruct, deliberate practice, 20 minutes of corrections and an eight-question timed checkpoint. Take breaks outside those four hours. The midterm and final are separate practice sessions.
 3. During term use **Course pace**. In Study plan, **Class notes** follows a suggested order informed by earlier classes. Choose **Syllabus** for the four-unit sequence. Both have 15 editable weeks. Choose **Edit topics** to add, remove or reorder chapters when your class changes direction. The 34 core lessons, five prerequisites and four extensions share reading progress and graded attempts across plans.
 4. On each problem, write the first move and why it works before computing. Check the result by differentiation, a sign test, a limit or a second method. In Notebook record what you missed and the clue that would change your approach. Re-solve from a blank page on a later day.
 5. Use **Practice** for new variants, **Mock exams** for closed-book assessment and **FTC training** for speed on the 20 overlapping lessons. Try for five clean solves out of six in eight minutes on three separate days. Round lengths and mock papers are training choices. Competition-only content outside the course is deferred.
 
 Use Ctrl+K to find a lesson or tool. Try Visual lab when a substitution, trace or constraint is hard to picture. The worksheet print view puts worked answers on a separate page. A lesson checkmark records reading. Only graded attempts contribute to mastery, and hints reduce credit. Multiple correct days matter.
+
+## Before Calculus II
+
+[Session 1](https://calc-os-topaz.vercel.app/#/review/1) covers powers and factoring, radicals and squares, rational decomposition, domains and inverses, logarithms and hyperbolic functions, radians and branches, identities and region sketches. [Session 2](https://calc-os-topaz.vercel.app/#/review/2) covers limits, growth, chain rules, reverse differentiation, rates and motion, extrema, accumulation and spatial reasoning.
+
+Each session fits four hours, including breaks.
+
+| Work | Minutes | What to do |
+| --- | ---: | --- |
+| Diagnostic | 10 | Answer one short question per skill. Mark guesses. |
+| Eight skills | 180 | Reconstruct the example, solve five questions and explain your first move from memory. |
+| Two breaks | 10 | Pause for five minutes after the third and sixth skills. |
+| Closed-book checkpoint | 20 | Solve eight shuffled problems, one per skill, without hints. |
+| Corrections and recall | 20 | Rebuild the first wrong step and try a fresh version. Use spare time for slow solves and recall. |
+
+The first drill gives you a harder application after an unaided diagnostic answer. A miss or guess triggers extra practice on the underlying skill. Finish each drill with the two-minute recall prompt in its results. The optional **Application set** mixes the eight harder variants for that session. Each skill links to the course lessons that need it. Worked steps and figures are available inside the review. The original five chapters and 20-minute mixed check are optional under **Extra reading & practice**.
+
+Submitting a set records coverage. Aim for eight unaided checkpoint answers and revisit the listed gaps. Blank, guessed and assisted answers stay out of the independent score. Only the diagnostic and checkpoint enforce deadlines. The other time allocations are pacing guides. Review results do not certify readiness for a class exam or FTC.
 
 ## Explore UP Diliman Math 22
 
@@ -109,4 +127,4 @@ npm run build
 npm run preview -- --host 127.0.0.1 --port 4173 --strictPort
 ```
 
-With the production preview running, run `npm run qa`, `npm run flows`, `npm run polish`, `npm run readiness:test`, `npm run upd:test` and `npm run sync:test` in a second terminal. They use isolated browser contexts. The sync test always uses the local preview on port 4173 and a simulated cloud store. Screenshots and print output go in `.scratch/qa/`. Change `CALCOS_TEST_URL` or `PW_CHANNEL` to target another preview or browser channel. Run `npm run build` again after editing the app and before using the launcher. The source archive includes a built copy and excludes dependencies, personal data and the reference library.
+With the production preview running, run `npm run qa`, `npm run flows`, `npm run polish`, `npm run readiness:test`, `npm run upd:test`, `npm run review:test` and `npm run sync:test` in a second terminal. They use isolated browser contexts. The sync test always uses the local preview on port 4173 and a simulated cloud store. Screenshots and print output go in `.scratch/qa/`. Change `CALCOS_TEST_URL` or `PW_CHANNEL` to target another preview or browser channel. Run `npm run build` again after editing the app and before using the launcher. The source archive includes a built copy and excludes dependencies, personal data and the reference library.

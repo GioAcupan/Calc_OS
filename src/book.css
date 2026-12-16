@@ -887,14 +887,15 @@ main:has(.focus-page) > .arrive > .page-title {
 @media print {
   html,
   body,
-  .paper,
-  .paper * {
+  .paper {
     color-scheme: light;
     color: #151924 !important;
     background-color: white !important;
   }
-  .paper .work-space {
-    background-color: white !important;
+  /* KaTeX stacks fraction and radical boxes. Opaque child backgrounds cover neighboring glyphs. */
+  .paper * {
+    color: #151924 !important;
+    background-color: transparent !important;
   }
   .paper p {
     font-size: 11pt;

@@ -1,3 +1,5 @@
+import { transfer } from '../review/transfer'
+import { foundations } from '../review/problems'
 import { caseAt } from './papers'
 import { methodProblem } from './methods'
 import { kit, type Generator } from './base'
@@ -13,6 +15,10 @@ const advanced = { ...stretch, ...stretchSpace, ...stretchExtra }
 export const bank: Record<string, Generator> = { ...extra, ...integrals, ...geometry, ...fields }
 export type Item = { id: string; seed: number; level: number }
 export function generate({ id, level, seed }: Item) {
+  if (level === 7) {
+    const index = Math.floor((seed % 100) / 5)
+    return (seed % 5 === 4 ? transfer : foundations)[index](kit(seed), seed % 5)
+  }
   if (level === 6) return caseAt({ id, level, seed }).make(kit(seed))
   if (level === 5) return methodProblem({ id, level, seed })
   if (level === 3) return move({ id, level, seed })
@@ -27,4 +33,5 @@ export const difficulty = [
   'Stretch',
   'Nightmare',
   'Synthesis',
+  'Foundations',
 ]

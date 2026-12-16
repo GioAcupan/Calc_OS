@@ -3,7 +3,17 @@ import { ArrowRight, Flag, Timer } from 'lucide-react'
 import { clock, go, useStudy, type Run } from '../state'
 import { lookup, num } from '../data/course'
 import { useNow } from '../ui'
-import { ledger, reason, pace, repairPath, returnScope, skillOf, labels } from '../practice/readiness'
+import { unitOf, pathOf } from '../review/catalog'
+import {
+  isAdvanced,
+  ledger,
+  reason,
+  pace,
+  repairPath,
+  returnScope,
+  skillOf,
+  labels,
+} from '../practice/readiness'
 
 export function PaceClock({ run: r }: { run: Run }) {
   const now = useNow()
@@ -26,7 +36,7 @@ export function PaceClock({ run: r }: { run: Run }) {
             <Flag size={13} />
             Flag &amp; return
           </>
-        ) : r.items[i].level >= 5 ? (
+        ) : isAdvanced(r.items[i]) ? (
           'Retention pace'
         ) : (
           'Average pace'
@@ -54,15 +64,15 @@ export default function Pace({ run: r }: { run: Run }) {
   const [index, select] = useState(top.i)
   const { item, i, ratio, label, goal } = rows[index]
   const count = rows.filter((t) => t.label === 'On pace').length
-  const advanced = item.level >= 5
+  const advanced = isAdvanced(item)
   const evidence = advanced ? ledger(s).get(skillOf(item)) : null
   const scope = returnScope(r)
   return (
     <section className="pace-chart">
       <div className="toolbar">
         <h2>Time by problem</h2>
-        <button className="text" onClick={() => go('readiness/' + scope)}>
-          Readiness <ArrowRight />
+        <button className="text" onClick={() => go(item.level === 7 ? pathOf(item) : 'readiness/' + scope)}>
+          {item.level === 7 ? 'Review skill' : 'Readiness'} <ArrowRight />
         </button>
       </div>
       <p>
@@ -88,7 +98,7 @@ export default function Pace({ run: r }: { run: Run }) {
       <div className="pace-detail" aria-live="polite">
         <div className="grow">
           <h3>
-            {i + 1}. {advanced ? skillOf(item).title : lookup[item.id].title}
+            {i + 1}. {advanced ? skillOf(item).title : (unitOf(item)?.title ?? lookup[item.id].title)}
           </h3>
           <small>
             <Timer size={14} />
@@ -119,8 +129,15 @@ export default function Pace({ run: r }: { run: Run }) {
       </div>
       <small>
         Height shows time relative to target.{' '}
-        {rows.some((t) => t.item.level < 5) && 'Standard problems use the average time available. '}Nightmare
-        allows 5 min. Synthesis allows 6 min, or 3 for FTC. Only the whole test has a hard deadline.
+        {unitOf(item) ? (
+          'The target is the average time per question. Only the whole test has a hard deadline.'
+        ) : (
+          <>
+            {rows.some((t) => !isAdvanced(t.item)) && 'Standard problems use the average time available. '}
+            Nightmare allows 5 min. Synthesis allows 6 min, or 3 for FTC. Only the whole test has a hard
+            deadline.
+          </>
+        )}
       </small>
     </section>
   )

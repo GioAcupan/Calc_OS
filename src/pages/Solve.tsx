@@ -14,7 +14,9 @@ import {
   Timer,
   XCircle,
 } from 'lucide-react'
+import { clean, unitOf, pathOf, isPrep, phaseName, sessionOf, progress, routeFor } from '../review/catalog'
 import { lookup } from '../data/course'
+import { recall } from '../review/recall'
 import { grade, type Problem } from '../practice/answer'
 import { generate, difficulty } from '../practice/bank'
 import { submit } from '../practice/submit'
@@ -100,7 +102,7 @@ export function Past({ a, i }: { a: Attempt; i: number }) {
         {a.ok ? <CheckCircle2 className="success" /> : <XCircle className="fail" />}
         <span className="grow">
           <b>
-            {i + 1}. {lookup[a.id].title}
+            {i + 1}. {unitOf(a)?.title ?? lookup[a.id].title}
           </b>
           <small>
             {difficulty[a.level]} · {clock(a.ms / 1000)}
@@ -146,7 +148,7 @@ export function Past({ a, i }: { a: Attempt; i: number }) {
             <button className="btn compact" onClick={() => go(repairPath(a))}>
               Rebuild solve <ArrowRight />
             </button>
-            <button className="btn compact" onClick={() => go('lesson/' + a.id)}>
+            <button className="btn compact" onClick={() => go(pathOf(a))}>
               Review lesson
             </button>
             <button
@@ -167,17 +169,31 @@ function Results({ r }: { r: Run }) {
     total = earned(a)
   const secs = Math.round((Math.min(r.end ?? r.start, r.deadline || Infinity) - r.start) / 1000)
   const focus = lookup[r.focus]
+  const s = useStudy()
+  const u = a[0] && unitOf(a[0])
+  const day = isPrep(r) ? Number(r.focus.split('-')[1]) : u ? sessionOf(u) : 0
+  const next = progress(s, day).next
+  const review = u && r.items.every((i) => i.level === 7)
+  const phase = isPrep(r) ? r.focus.split('-')[2] : ''
+  const title = (r.kind === 'check' || r.kind === 'drill') && phase ? phaseName(phase) : kinds[r.kind]
+  const rest = review && r.kind === 'drill' && ['split', 'circle', 'chain', 'extrema'].includes(phase)
   const slowest = a.filter((t) => t.ok && !t.hint).sort((x, y) => y.ms - x.ms)[0]
   const weak = wrong[0] ?? slowest
   return (
     <>
       <PageTitle
-        title={kinds[r.kind] + ' results'}
+        title={title + ' results'}
         sub={new Date(r.start).toLocaleString()}
         action={
-          <button className="btn" onClick={() => go('practice')}>
-            New set <ArrowRight />
-          </button>
+          review ? (
+            <button className="btn" onClick={() => go('review/' + (day + 1))}>
+              Return to session {day + 1} <ArrowRight />
+            </button>
+          ) : (
+            <button className="btn" onClick={() => go('practice')}>
+              New set <ArrowRight />
+            </button>
+          )
         }
       />
       <section className="card summary">
@@ -201,6 +217,59 @@ function Results({ r }: { r: Run }) {
           </div>
         </div>
       </section>
+      {review && phase === u.key && r.kind === 'drill' && (
+        <section className="card solo prep-recall">
+          <div className="eyebrow">From memory · 2 minutes</div>
+          <p>
+            <Prose text={recall[phase][0]} />
+          </p>
+          <details>
+            <summary className="text">
+              Compare your explanation <ChevronRight size={16} />
+            </summary>
+            <p>
+              <Prose text={recall[phase][1]} />
+            </p>
+          </details>
+        </section>
+      )}
+      {review && (
+        <section className="toolbar card solo">
+          <div>
+            <h3>
+              {a.filter(clean).length} of {a.length} unaided
+            </h3>
+            <small>
+              {rest
+                ? 'Take your scheduled 5-minute break before the next skill.'
+                : phase === 'exit'
+                  ? 'Use corrections for missed or assisted problems and slower solves.'
+                  : phase === 'entry'
+                    ? 'Missed or assisted skills are marked for review in your plan.'
+                    : next
+                      ? 'Next up · ' + phaseName(next)
+                      : 'All sets submitted. Check your timed score before moving on.'}
+            </small>
+          </div>
+          {!next && day === 0 && phase === 'repair' ? (
+            <button className="btn primary" onClick={() => go('review/2')}>
+              Open session 2 <ArrowRight />
+            </button>
+          ) : phase === 'exit' && r.kind === 'check' ? (
+            <button
+              className="btn primary"
+              onClick={() => import('../review/sets').then((m) => m.launch(day, 'repair'))}
+            >
+              Start corrections <ArrowRight />
+            </button>
+          ) : (
+            <button className="btn primary" onClick={() => go(routeFor(day, next))}>
+              {next && routeFor(day, next) !== 'review/' + (day + 1) ? phaseName(next) : 'View session'}{' '}
+              <ArrowRight />
+            </button>
+          )}
+        </section>
+      )}
       <div className="actions">
         {!!wrong.length && (
           <button
@@ -224,7 +293,7 @@ function Results({ r }: { r: Run }) {
           onClick={() =>
             start(
               r.kind === 'daily' || r.kind === 'retry' ? 'drill' : r.kind,
-              r.kind === 'daily' ? a[0].id : r.focus,
+              r.kind === 'daily' || (isPrep(r) && r.kind === 'retry') ? a[0].id : r.focus,
               r.items.every((i) => i.level === a[0].level) ? a[0].level : -1,
               r.items.length,
               variations(r.items),
@@ -249,7 +318,7 @@ function Results({ r }: { r: Run }) {
         <section className="card solo">
           <CardTitle title={wrong.length ? 'Repair the first miss' : 'Improve your slowest solve'} />
           <p>
-            <b>{lookup[weak.id].title}</b> · {clock(weak.ms / 1000)} on this problem.{' '}
+            <b>{unitOf(weak)?.title ?? lookup[weak.id].title}</b> · {clock(weak.ms / 1000)} on this problem.{' '}
             {wrong.length
               ? 'Write down the clue that points to the method, then test it on fresh numbers.'
               : 'Find a second route or shorten one algebra step. Keep the result exact.'}
@@ -269,7 +338,7 @@ function Results({ r }: { r: Run }) {
                 Work through this method
               </button>
             )}
-            <button className="text" onClick={() => go('lesson/' + weak.id)}>
+            <button className="text" onClick={() => go(pathOf(weak))}>
               Revisit lesson
             </button>
           </div>
@@ -490,7 +559,7 @@ function Runner({ r }: { r: Run }) {
         <SessionClock r={r} />
       </div>
       <div className="toolbar">
-        <h1>{kinds[r.kind]}</h1>
+        <h1>{isPrep(r) && r.kind === 'check' ? phaseName(r.focus.split('-')[2]) : kinds[r.kind]}</h1>
         <span className="meta">
           {i + 1} / {r.items.length}
         </span>
@@ -531,7 +600,7 @@ function Runner({ r }: { r: Run }) {
           <div className="eyebrow">
             {test || r.kind === 'moves' || r.kind === 'night' || item.level === 5
               ? 'Problem ' + (i + 1)
-              : lookup[item.id].title}{' '}
+              : (unitOf(item)?.title ?? lookup[item.id].title)}{' '}
             · {difficulty[item.level]}
           </div>
           {test ? (
@@ -677,7 +746,7 @@ function Runner({ r }: { r: Run }) {
             )}
             <Solution q={p} a={result} />
             <div className="toolbar">
-              <button className="text" onClick={() => go('lesson/' + item.id)}>
+              <button className="text" onClick={() => go(pathOf(item))}>
                 Review lesson
               </button>
               <button className="btn primary" autoFocus onClick={next}>

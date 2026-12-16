@@ -1,5 +1,5 @@
 export const units = [
-  ['Foundations', '5-hour review', 'Refresh the algebra, functions and derivatives you’ll need.'],
+  ['Foundations', '8-hour review', 'Refresh the algebra, functions and derivatives you’ll need.'],
   ['Integration techniques', 'Weeks 1–5', 'Find the structure that makes an integral simple.'],
   ['Curves & surfaces', 'Weeks 6–9', 'Change coordinates and measure a moving curve.'],
   ['Vectors & motion', 'Weeks 10–12', 'Compute with direction, position and acceleration.'],
@@ -519,7 +519,7 @@ export const labFor = (id: string) =>
 export const num = (n: number) => String(n).padStart(2, '0')
 export const unitLabel = (t: Topic) =>
   t.unit === 0 ? 'Review' : t.unit === 5 ? 'AYM' : 'Unit ' + num(t.unit)
-export const modes = ['Course pace', '10-day sprint', '5-hour review'] as const
+export const modes = ['Course pace', '10-day sprint', '8-hour review'] as const
 export type Mode = 0 | 1 | 2
 export function routeTopics(mode: Mode, day: number) {
   return mode === 2 ? review : mode === 1 ? sprint(day) : core

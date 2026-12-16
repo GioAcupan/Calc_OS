@@ -1,3 +1,11 @@
+import {
+  currentSession,
+  phaseName,
+  phases,
+  progress,
+  routeFor,
+  sessions as reviewSessions,
+} from '../review/catalog'
 import { lazy, Suspense } from 'react'
 import {
   ArrowRight,
@@ -28,6 +36,9 @@ export default function Home() {
     t = current(s),
     h = new Date().getHours(),
     due = dueList(s).length
+  const day = currentSession(s),
+    prep = progress(s, day),
+    inReview = s.mode === 2
   const name = s.settings.name.trim()
   const greeting = h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'evening'
   const { list, block, base, changed } = itinerary(s)
@@ -36,14 +47,15 @@ export default function Home() {
     s.mode === 1
       ? sprintTitles[s.day - 1]
       : s.mode === 2
-        ? 'Foundations'
+        ? reviewSessions[day]
         : changed
           ? 'My lecture topics'
           : base.title
   const total = sessions.reduce((n, v, i) => n + (s.blocks.includes(block + i) ? v.minutes : 0), 0)
   const hasRead = reading.every((v) => s.read.includes(v.id)),
     hasOpened = s.opened.includes(t.id)
-  const planLabel = s.mode === 1 ? 'Day ' + num(s.day) : s.mode === 2 ? 'Review' : 'Week ' + num(s.week)
+  const planLabel =
+    s.mode === 1 ? 'Day ' + num(s.day) : s.mode === 2 ? 'Review ' + (day + 1) + '/2' : 'Week ' + num(s.week)
   return (
     <div className="desk">
       <div className="desk-heading">
@@ -70,10 +82,18 @@ export default function Home() {
           <div className="orbit-line">
             <span /> {planLabel} <i /> {units[t.unit][0]}
           </div>
-          <h2>{t.title}</h2>
+          <h2>{inReview ? phaseName(prep.next) : t.title}</h2>
           <div className="orbit-meta">
             <Clock3 size={15} />
-            {t.mins} min <span /> {unitLabel(t)} · Lesson {num(t.no)}{' '}
+            {inReview ? (
+              <>
+                {prep.count} / 11 sets <span /> 4 hours planned
+              </>
+            ) : (
+              <>
+                {t.mins} min <span /> {unitLabel(t)} · Lesson {num(t.no)}{' '}
+              </>
+            )}
             {t.ftc && (
               <>
                 <span />
@@ -84,13 +104,22 @@ export default function Home() {
           <div className="actions">
             <button
               className="btn primary main-action"
-              onClick={() => go(hasRead ? 'plan' : 'lesson/' + t.id)}
+              onClick={() => go(inReview ? routeFor(day, prep.next) : hasRead ? 'plan' : 'lesson/' + t.id)}
             >
-              {hasRead ? 'Continue study plan' : hasOpened ? 'Continue lesson' : 'Start lesson'}{' '}
+              {inReview
+                ? 'Continue review'
+                : hasRead
+                  ? 'Continue study plan'
+                  : hasOpened
+                    ? 'Continue lesson'
+                    : 'Start lesson'}{' '}
               <ArrowRight />
             </button>
-            <button className="text" onClick={() => go('practice/' + t.id)}>
-              Practice <ArrowUpRight />
+            <button
+              className="text"
+              onClick={() => go(inReview ? 'review/' + (day + 1) : 'practice/' + t.id)}
+            >
+              {inReview ? 'Session plan' : 'Practice'} <ArrowUpRight />
             </button>
           </div>
         </div>
@@ -124,27 +153,39 @@ export default function Home() {
             </div>
           )}
           <div className="desk-tasks">
-            {reading.map((v, i) => (
-              <button key={v.id} className="task-line" onClick={() => go('lesson/' + v.id)}>
-                <span className="task-no">{s.read.includes(v.id) ? <Check size={15} /> : num(i + 1)}</span>
-                <div className="grow">{v.title}</div>
-                <small>{v.mins} min</small>
-                <ChevronRight />
+            {inReview
+              ? phases(day).map((p, i) => (
+                  <button className="task-line" key={p} onClick={() => go(routeFor(day, p))}>
+                    <span className="task-no">{prep.done(p) ? <Check size={15} /> : num(i + 1)}</span>
+                    <div className="grow">{phaseName(p)}</div>
+                    <ChevronRight />
+                  </button>
+                ))
+              : reading.map((v, i) => (
+                  <button key={v.id} className="task-line" onClick={() => go('lesson/' + v.id)}>
+                    <span className="task-no">
+                      {s.read.includes(v.id) ? <Check size={15} /> : num(i + 1)}
+                    </span>
+                    <div className="grow">{v.title}</div>
+                    <small>{v.mins} min</small>
+                    <ChevronRight />
+                  </button>
+                ))}
+            {!inReview && (
+              <button
+                className="task-line task-hard"
+                onClick={() =>
+                  s.mode === 0
+                    ? void import('../practice/weeklySets').then((m) => m.startPhase(4))
+                    : start('night', t.id, 5, 4)
+                }
+              >
+                <Orbit />
+                <span className="grow">Nightmare set</span>
+                <small>4 problems</small>
+                <ArrowUpRight />
               </button>
-            ))}
-            <button
-              className="task-line task-hard"
-              onClick={() =>
-                s.mode === 0
-                  ? void import('../practice/weeklySets').then((m) => m.startPhase(4))
-                  : start('night', t.id, 5, 4)
-              }
-            >
-              <Orbit />
-              <span className="grow">Nightmare set</span>
-              <small>4 problems</small>
-              <ArrowUpRight />
-            </button>
+            )}
           </div>
         </section>
         <Suspense fallback={<section className="loading">Daily challenge</section>}>

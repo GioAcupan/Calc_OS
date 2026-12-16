@@ -7,7 +7,8 @@ import { lookup } from '../data/course'
 import { go, get, set, useStudy, clock, type Attempt } from '../state'
 import { Bar, PageTitle } from '../ui'
 import { chime } from '../audio'
-import { cap, freshTest, itemKey, skillOf, reason } from '../practice/readiness'
+import { unitOf, pathOf } from '../review/catalog'
+import { isAdvanced, cap, freshTest, itemKey, skillOf, reason } from '../practice/readiness'
 import { paperOf } from '../practice/papers'
 import { methodKey } from '../practice/weeklySets'
 import { methodAt } from '../practice/methods'
@@ -50,7 +51,7 @@ function Trace({ a }: { a: Attempt }) {
   const s = useStudy(),
     q = generate(a),
     gates = q.gates ?? [],
-    advanced = a.level >= 5
+    advanced = isAdvanced(a)
   const key = 'rebuild-' + itemKey(a)
   const current = Math.min(s.guided[key]?.step ?? 0, gates.length + 1)
   const gate = gates[current],
@@ -77,20 +78,25 @@ function Trace({ a }: { a: Attempt }) {
     }
     advance(current + 1)
   }
-  const route =
-    a.level === 6 ? 'readiness/paper-' + paperOf(a).key : a.level === 5 ? 'readiness/all' : 'practice'
+  const route = unitOf(a)
+    ? pathOf(a)
+    : a.level === 6
+      ? 'readiness/paper-' + paperOf(a).key
+      : a.level === 5
+        ? 'readiness/all'
+        : 'practice'
   const technique = a.level === 5 ? methodKey(methodAt(a)) : ''
   return (
     <div className="rebuild">
       <PageTitle
         title="Rebuild the solve"
-        back={[advanced ? 'Readiness' : 'Practice', route]}
+        back={[unitOf(a) ? 'Review skill' : advanced ? 'Readiness' : 'Practice', route]}
         sub="Work from a blank page. Check each step, then try a different version without help."
       />
       <div className="proof-content">
         <section className="example-slate">
           <div className="toolbar">
-            <b>{advanced ? skillOf(a).title : lookup[a.id].title}</b>
+            <b>{advanced ? skillOf(a).title : (unitOf(a)?.title ?? lookup[a.id].title)}</b>
             <small>
               {current} / {gates.length + 1}
             </small>

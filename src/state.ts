@@ -1,3 +1,4 @@
+import { recordPrep } from './review/catalog'
 import { itinerary, type Calendar } from './data/weekly'
 import { useSyncExternalStore } from 'react'
 import { core, group, lookup, review, sprint, topics, type Mode } from './data/course'
@@ -392,7 +393,7 @@ export async function start(kind: Kind, focus = 'all', level = -1, count = 6, sp
         midterm: 60,
         final: 90,
         race: 8,
-        check: 20,
+        check: /^prep-[01]-entry$/.test(focus) ? 10 : 20,
       } as Partial<Record<Kind, number>>
     )[kind] ?? 0
   const start = Date.now()
@@ -425,7 +426,9 @@ export function complete(run: Run, answers: Attempt[], append: boolean) {
   set({
     run: null,
     blocks:
-      run.focus.startsWith('week-') && !s.blocks.includes(run.focus) ? [...s.blocks, run.focus] : s.blocks,
+      (run.focus.startsWith('week-') || recordPrep(finished)) && !s.blocks.includes(run.focus)
+        ? [...s.blocks, run.focus]
+        : s.blocks,
     history: [finished, ...s.history].slice(0, 60),
     attempts: append ? [...s.attempts, ...answers].slice(-8000) : s.attempts,
   })
@@ -435,7 +438,7 @@ export function points(item: Item, ok: boolean, hint: boolean, prev: Attempt[]) 
   return ok &&
     !hint &&
     !prev.some((p) => p.id === item.id && p.seed === item.seed && p.level === item.level && p.ok && !p.hint)
-    ? [10, 15, 25, 5, 35, 50, 65][item.level]
+    ? [10, 15, 25, 5, 35, 50, 65, 15][item.level]
     : 0
 }
 export function download(name: string, body: string) {

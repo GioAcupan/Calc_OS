@@ -20,12 +20,13 @@ export const labels = {
 export type Status = keyof typeof labels
 type Skill = Method | Case
 export const isMethod = (m: Skill): m is Method => 'clue' in m
+export const isAdvanced = (a: Item) => a.level === 5 || a.level === 6
 export const skillOf = (a: Item) => (a.level === 6 ? caseAt(a) : methodAt(a))
 export const cap = (m: Skill) => (isMethod(m) ? 5 : papers[3].cases.includes(m) ? 3 : 6)
 export const itemKey = (a: Attempt) => [a.at, a.id, a.level, a.seed].join('-')
 export const repairPath = (a: Attempt) => 'repair/' + itemKey(a)
 export const pace = (r: Run, a: Item) =>
-  a.level >= 5 ? cap(skillOf(a)) * 60000 : (r.deadline - r.start) / r.items.length
+  isAdvanced(a) ? cap(skillOf(a)) * 60000 : (r.deadline - r.start) / r.items.length
 const sigCache = new WeakMap<Item, string>()
 export const signature = (a: Item) => {
   let sig = sigCache.get(a)
@@ -69,7 +70,7 @@ export function ledger(s: State, now = Date.now()): Ledger {
     s.history.filter((r) => r.deadline && r.elapsed).flatMap((r) => r.results.map(itemKey)),
   )
   for (const a of s.attempts) {
-    if (a.level < 5) continue
+    if (!isAdvanced(a)) continue
     const entry = table.get(skillOf(a))
     if (!entry) continue
     const timed = a.timed ?? legacy.has(itemKey(a))
@@ -201,7 +202,7 @@ export function beginPaper(paper: Paper) {
 }
 export function freshTest(a: Attempt) {
   const s = get()
-  if (a.level >= 5) {
+  if (isAdvanced(a)) {
     const e = ledger(s).get(skillOf(a))!
     const item = unseen(s, { ...e, recent: [...e.recent, signature(a)] })
     return a.level === 6 ? start('paper', paperOf(a).key, 6, 1, [item]) : start('blind', 'all', 5, 1, [item])

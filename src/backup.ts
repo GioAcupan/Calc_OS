@@ -1,11 +1,13 @@
+import { unitOf } from './review/catalog'
 import { caseAt } from './practice/papers'
 import { z } from 'zod'
 import { lookup } from './data/course'
 import { upgrade, kinds, type State } from './state'
 const id = z.string().refine((k) => Object.hasOwn(lookup, k))
 const num = z.number().nonnegative().finite()
-const fields = z.object({ id, seed: num.int(), level: num.int().max(6) })
-const validCase = (a: z.infer<typeof fields>) => a.level !== 6 || caseAt(a)?.id === a.id
+const fields = z.object({ id, seed: num.int(), level: num.int().max(7) })
+const validCase = (a: z.infer<typeof fields>) =>
+  a.level === 7 ? unitOf(a)?.id === a.id : a.level !== 6 || caseAt(a)?.id === a.id
 const item = fields.refine(validCase)
 const attempt = fields
   .extend({

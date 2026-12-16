@@ -1,3 +1,4 @@
+import { units as reviewUnits } from '../review/catalog'
 import { useEffect, useState } from 'react'
 import {
   ArrowRight,
@@ -390,6 +391,15 @@ function Reader({ id, jump }: { id: string; jump: boolean }) {
             ) : (
               <p>Start here. No prerequisite lesson.</p>
             )}
+            <h3 className="solo">Review skills</h3>
+            {reviewUnits
+              .filter((u) => u.id === id || u.later.includes(id))
+              .map((u) => (
+                <button key={u.key} className="link-row" onClick={() => go('review/' + u.key)}>
+                  {u.title}
+                  <ChevronRight />
+                </button>
+              ))}
             <button className="btn tint1 solo" onClick={() => go('lab/' + labFor(id))}>
               <Maximize2 />
               Open visual lab

@@ -64,6 +64,121 @@ function diagram(
   return { title, label, value, expression, caption, view }
 }
 export function buildFigure(id: string, t: number) {
+  if (id === 'prep-circle') {
+    const z = t * tau,
+      P = at([207, 128], 103),
+      x = cos(z),
+      y = sin(z),
+      principal = Math.asin(y)
+    const end = P(x, y),
+      folded = P(cos(principal), y)
+    return diagram(
+      'One height, two possible rays',
+      'Angle',
+      print(2 * t) + 'π',
+      M`\theta\approx ${print(z)},\quad\arcsin(\sin\theta)\approx ${print(principal)}`,
+      M`The blue ray follows the angle. The gold ray has the same height, but stays on the right half of the circle. Compare them at $5\pi/6$ and at $7\pi/6$. Arcsine returns an angle in $[-\pi/2,\pi/2]$.`,
+      <>
+        {axes(207, 128, 58, 354)}
+        {rim(207, 128, 103)}
+        {curve(
+          points((a) => P(cos(a), sin(a)), -PI / 2, PI / 2),
+          amber,
+          1.8,
+        )}
+        {curve(
+          points((a) => P(0.35 * cos(a), 0.35 * sin(a)), 0, z),
+          sky,
+          2,
+        )}
+        {curve([end, folded], mint, 1.5, '4 5')}
+        {curve([P(0, 0), end], sky, 4)}
+        {curve([P(0, 0), folded], amber, 2, '4 4')}
+        {dot(end, sky)}
+        {dot(folded)}
+        {text(458, 80, 'cos θ = ' + print(x))}
+        {text(458, 115, 'sin θ = ' + print(y), mint)}
+        {text(458, 175, 'principal angle', amber)}
+        {text(458, 199, print(principal / PI) + 'π', amber)}
+      </>,
+    )
+  }
+  if (id === 'prep-regions') {
+    const y = 4 * t,
+      P = at([94, 222], 158, 47),
+      left = y / 2,
+      right = sqrt(y)
+    return diagram(
+      'Slice the region horizontally',
+      'Height',
+      print(y),
+      M`x_L=y/2,\quad x_R=\sqrt y,\quad \Delta x\approx ${print(right - left)}`,
+      M`Move the strip from the bottom intersection to the top. At $y=1$ the gap is widest. If a vertical axis sits to the right of this region, the line gives the outer radius.`,
+      <>
+        {axes(94, 222)}
+        {fill(plot(P, (x) => x * x, 0, 2).concat([P(0, 0)]))}
+        {curve(plot(P, (x) => x * x, 0, 2.06))}
+        {curve([P(0, 0), P(2.1, 4.2)], mint)}
+        {curve([P(0, y), P(left, y)], amber, 1.5, '3 5')}
+        {curve([P(left, y), P(right, y)], amber, 5)}
+        {dot(P(left, y))}
+        {dot(P(right, y))}
+        {text(209, 89, 'y = 2x', mint)}
+        {text(427, 141, 'y = x²')}
+        {text(49, Math.min(203, 227 - y * 47), print(y), amber)}
+        {text(470, 42, '(2, 4)', mint)}
+      </>,
+    )
+  }
+  if (id === 'prep-logs') {
+    const u = 4 * t - 2,
+      P = at([224, 139], 91, 29),
+      C = Math.cosh(u),
+      S = Math.sinh(u)
+    return diagram(
+      'Even and odd parts of the exponential',
+      'Input',
+      print(u),
+      M`\cosh t \approx ${print(C)},\quad\sinh t \approx ${print(S)},\quad e^t\approx ${print(C + S)}`,
+      M`Move through zero. The blue curve is even, while the green curve changes sign. Adding their heights gives the exponential at the same input. Verify the difference of their squares stays at one.`,
+      <>
+        {axes(224, 149, 22, 429)}
+        {curve(plot(P, Math.cosh, -2, 2))}
+        {curve(plot(P, Math.sinh, -2, 2), mint)}
+        {curve([P(u, -3.5), P(u, 4.5)], amber, 1.5, '4 4')}
+        {dot(P(u, C), sky)}
+        {dot(P(u, S), mint)}
+        {text(500, 84, 'cosh t')}
+        {text(500, 115, 'sinh t', mint)}
+        {text(500, 177, 'C² − S² = 1', amber)}
+      </>,
+    )
+  }
+  if (id === 'prep-extrema') {
+    const x = 4 * t - 2,
+      P = at([260, 141], 90, 23),
+      f = (x: number) => x ** 3 - 3 * x,
+      m = 3 * (x * x - 1)
+    const h = Math.min(0.64, 2 / (1 + Math.abs(m)))
+    return diagram(
+      'Follow the sign of the slope',
+      'Input',
+      print(x),
+      M`f(x)=x^3-3x,\quad f'(${print(x)})\approx ${print(m)}`,
+      M`The two stationary points have opposite sign changes. The inflection at the origin has a nonzero slope. The rising right branch continues off the plot toward the endpoint at $x=3$.`,
+      <>
+        {axes(260, 141)}
+        {curve(plot(P, f, -2, 2.285))}
+        {curve([P(x - h, f(x) - m * h), P(x + h, f(x) + m * h)], amber)}
+        {dot(P(-1, 2), mint)}
+        {dot(P(1, -2), mint)}
+        {dot(P(x, f(x)))}
+        {text(170, 68, 'peak', mint)}
+        {text(350, 221, 'trough', mint)}
+        {text(480, 89, 'slope ' + print(m), amber)}
+      </>,
+    )
+  }
   if (id === 'anti') {
     const C = 4 * t - 2,
       xy = at([300, 145], 73, 25),

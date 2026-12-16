@@ -1,5 +1,5 @@
 import Weekly from './Weekly'
-import { useState } from 'react'
+import { lazy, useState } from 'react'
 import {
   ArrowRight,
   BookOpen,
@@ -11,22 +11,12 @@ import {
   Clock3,
   Target,
 } from 'lucide-react'
-import {
-  core,
-  group,
-  modes,
-  num,
-  review,
-  sprint,
-  sprintTitles,
-  units,
-  type Mode,
-  type Topic,
-} from '../data/course'
+import { core, group, modes, num, sprint, sprintTitles, units, type Mode, type Topic } from '../data/course'
 import { current, go, set, start, toggle, useStudy } from '../state'
 import { Bar, CardTitle, PageTitle, Ring, TopicRow } from '../ui'
 import { UnitArt } from '../Art'
 
+const Foundations = lazy(() => import('./Review'))
 function Unit({ i, expanded }: { i: number; expanded: boolean }) {
   const s = useStudy(),
     [open, show] = useState(expanded)
@@ -86,8 +76,11 @@ function CourseMap({ param }: { param: string }) {
         title="Course map"
         sub="MTH 1205 · Calculus II · 4 units of credit"
         action={
-          <button className="btn primary" onClick={() => go('lesson/' + current(s).id)}>
-            Next lesson <ArrowRight />
+          <button
+            className="btn primary"
+            onClick={() => go(s.mode === 2 ? 'review' : 'lesson/' + current(s).id)}
+          >
+            {s.mode === 2 ? 'Review plan' : 'Next lesson'} <ArrowRight />
           </button>
         }
       />
@@ -114,6 +107,17 @@ function CourseMap({ param }: { param: string }) {
           </button>
         ))}
       </div>
+      {section === 0 && (
+        <div className="toolbar card">
+          <div>
+            <h3>8-hour review</h3>
+            <small>16 skills · Two four-hour sessions with timed checks</small>
+          </div>
+          <button className="text" onClick={() => go('review')}>
+            Open review <ArrowRight />
+          </button>
+        </div>
+      )}
       {section === 5 && (
         <div className="notice">
           The AYM finals reviewers include these applications beyond the four syllabus units. Only the topics
@@ -218,10 +222,10 @@ function Plan() {
     mode = s.mode,
     day = s.day
   const changeDay = (day: number) => set({ day, mode: 1, last: '' })
-  const list = mode === 1 ? sprint(day) : mode === 2 ? review : core
+  const list = sprint(day)
   const read = list.filter((t) => s.read.includes(t.id)).length
   const minutes = list.reduce((a, t) => a + t.mins, 0)
-  const phase = mode === 1 ? 'd' + day : 'u0'
+  const phase = 'd' + day
   return (
     <>
       <PageTitle
@@ -237,37 +241,35 @@ function Plan() {
           >
             <span className="eyebrow">{['Semester', 'Christmas break', 'Prerequisites'][i]}</span>
             <h2>{m}</h2>
-            <small>{['15 weeks · 4 h weekly', '10 days · 4 h daily', '280 min + a 20 min check'][i]}</small>
+            <small>{['15 weeks · 4 h weekly', '10 days · 4 h daily', '2 sessions · 4 h each'][i]}</small>
             {mode === i && <Check size={19} />}
           </button>
         ))}
       </div>
       {mode === 0 ? (
         <Weekly />
+      ) : mode === 2 ? (
+        <Foundations param="" embedded />
       ) : (
         <>
-          {mode === 1 && (
-            <div className="day-rail">
-              {sprintTitles.map((t, i) => (
-                <button
-                  title={t}
-                  className={i + 1 === day ? 'selected' : ''}
-                  key={t}
-                  onClick={() => changeDay(i + 1)}
-                >
-                  Day {i + 1}
-                </button>
-              ))}
-            </div>
-          )}
+          <div className="day-rail">
+            {sprintTitles.map((t, i) => (
+              <button
+                title={t}
+                className={i + 1 === day ? 'selected' : ''}
+                key={t}
+                onClick={() => changeDay(i + 1)}
+              >
+                Day {i + 1}
+              </button>
+            ))}
+          </div>
           <section className="card">
-            <CardTitle
-              title={mode === 1 ? 'Day ' + day + ' · ' + sprintTitles[day - 1] : 'Foundations review'}
-            />
+            <CardTitle title={'Day ' + day + ' · ' + sprintTitles[day - 1]} />
             <div className="toolbar">
               <span className="meta">
                 <Clock3 size={16} />
-                {mode === 1 ? '240' : '300'} min total
+                240 min total
               </span>
               <small>
                 {read} of {list.length} lessons read
@@ -282,33 +284,25 @@ function Plan() {
                   run={() => go('lesson/' + t.id)}
                   mins={t.mins}
                   title={t.title}
-                  desc={
-                    mode === 2
-                      ? 'Read, reconstruct the example and complete a six-question set.'
-                      : 'Rebuild the example, then answer the recall question.'
-                  }
+                  desc={'Rebuild the example, then answer the recall question.'}
                 />
               ))}
-              {mode === 1 && (
-                <>
-                  <PlanRow
-                    block={phase + 'drill'}
-                    title="Deliberate practice"
-                    mins={240 - minutes - 20 - 20}
-                    desc="Work on paper. Repeat the set with fresh numbers until time runs out."
-                    run={() => start('drill', phase, -1, list.length * 4)}
-                  />
-                  <PlanRow
-                    block={phase + 'repair'}
-                    title="Correct and explain"
-                    mins={20}
-                    desc="Replay misses or try a harder version. Record the first step you missed."
-                    run={() =>
-                      s.attempts.some((a) => !a.ok) ? go('notebook/mistakes') : start('drill', phase, 2, 4)
-                    }
-                  />
-                </>
-              )}
+              <PlanRow
+                block={phase + 'drill'}
+                title="Deliberate practice"
+                mins={240 - minutes - 20 - 20}
+                desc="Work on paper. Repeat the set with fresh numbers until time runs out."
+                run={() => start('drill', phase, -1, list.length * 4)}
+              />
+              <PlanRow
+                block={phase + 'repair'}
+                title="Correct and explain"
+                mins={20}
+                desc="Replay misses or try a harder version. Record the first step you missed."
+                run={() =>
+                  s.attempts.some((a) => !a.ok) ? go('notebook/mistakes') : start('drill', phase, 2, 4)
+                }
+              />
               <PlanRow
                 block={phase + 'test'}
                 title="Timed checkpoint"
@@ -321,23 +315,14 @@ function Plan() {
               Check off blocks as you finish them. Only graded answers affect mastery.
             </small>
             <div className="actions">
-              {mode === 1 && day > 1 && (
+              {day > 1 && (
                 <button className="btn" onClick={() => changeDay(day - 1)}>
                   <ChevronLeft />
                   Previous day
                 </button>
               )}
-              <button
-                className="btn primary"
-                onClick={() =>
-                  mode === 1 && day < 10
-                    ? changeDay(day + 1)
-                    : mode === 1
-                      ? go('exams')
-                      : set({ mode: 0, last: '' })
-                }
-              >
-                {mode === 1 ? (day === 10 ? 'Open mock exams' : 'Next day') : 'Begin core course'}
+              <button className="btn primary" onClick={() => (day < 10 ? changeDay(day + 1) : go('exams'))}>
+                {day === 10 ? 'Open mock exams' : 'Next day'}
                 <ArrowRight />
               </button>
             </div>
