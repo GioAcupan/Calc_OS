@@ -7,6 +7,7 @@ import { lookup } from '../data/course'
 import { go, get, set, useStudy, clock, type Attempt } from '../state'
 import { Bar, PageTitle } from '../ui'
 import { chime } from '../audio'
+import { sprintInfo, route as sprintRoute } from '../sprint/plan'
 import { unitOf, pathOf } from '../review/catalog'
 import { isAdvanced, cap, freshTest, itemKey, skillOf, reason } from '../practice/readiness'
 import { paperOf } from '../practice/papers'
@@ -78,19 +79,34 @@ function Trace({ a }: { a: Attempt }) {
     }
     advance(current + 1)
   }
-  const route = unitOf(a)
-    ? pathOf(a)
-    : a.level === 6
-      ? 'readiness/paper-' + paperOf(a).key
-      : a.level === 5
-        ? 'readiness/all'
-        : 'practice'
+  const fromSprint = s.history.find(
+    (r) => sprintInfo(r.focus) && r.results.some((b) => itemKey(a) === itemKey(b)),
+  )
+  const source = fromSprint && sprintInfo(fromSprint.focus)
+  const route = source
+    ? sprintRoute(source.d, s.blocks.includes('sprint-' + source.d + '-exam') ? 'fix' : source.p)
+    : unitOf(a)
+      ? pathOf(a)
+      : a.level === 6
+        ? 'readiness/paper-' + paperOf(a).key
+        : a.level === 5
+          ? 'readiness/all'
+          : 'practice'
   const technique = a.level === 5 ? methodKey(methodAt(a)) : ''
   return (
     <div className="rebuild">
       <PageTitle
         title="Rebuild the solve"
-        back={[unitOf(a) ? 'Review skill' : advanced ? 'Readiness' : 'Practice', route]}
+        back={[
+          source
+            ? 'Sprint day ' + source.d
+            : unitOf(a)
+              ? 'Review skill'
+              : advanced
+                ? 'Readiness'
+                : 'Practice',
+          route,
+        ]}
         sub="Work from a blank page. Check each step, then try a different version without help."
       />
       <div className="proof-content">

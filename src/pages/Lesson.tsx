@@ -1,3 +1,4 @@
+import { dayOf, route as sprintRoute } from '../sprint/plan'
 import { units as reviewUnits } from '../review/catalog'
 import { useEffect, useState } from 'react'
 import {
@@ -158,6 +159,8 @@ function Reader({ id, jump }: { id: string; jump: boolean }) {
     wide.addEventListener('change', sync)
     return () => wide.removeEventListener('change', sync)
   }, [s.settings.focusReading])
+  const inSprint = s.mode === 1 && dayOf(s.day).ids.includes(id)
+  const sprintBlock = dayOf(s.day).a.ids.includes(id) ? 'a' : 'b'
   const week = itinerary(s)
   const inWeek = s.mode === 0 && week.list.includes(t)
   const sequence = inWeek ? week.list : t.unit === 0 ? review : t.unit === 5 ? group(5) : core
@@ -178,7 +181,11 @@ function Reader({ id, jump }: { id: string; jump: boolean }) {
     <>
       <PageTitle
         title={t.title}
-        back={[unitLabel(t) + ' · ' + units[t.unit][0], 'course/' + t.unit]}
+        back={
+          inSprint
+            ? ['Sprint day ' + s.day, sprintRoute(s.day, sprintBlock)]
+            : [unitLabel(t) + ' · ' + units[t.unit][0], 'course/' + t.unit]
+        }
         action={
           <div className="row">
             <Meta t={t} />

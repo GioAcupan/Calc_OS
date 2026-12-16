@@ -5,9 +5,13 @@ import { lookup } from './data/course'
 import { upgrade, kinds, type State } from './state'
 const id = z.string().refine((k) => Object.hasOwn(lookup, k))
 const num = z.number().nonnegative().finite()
-const fields = z.object({ id, seed: num.int(), level: num.int().max(7) })
+const fields = z.object({ id, seed: num.int(), level: num.int().max(8) })
 const validCase = (a: z.infer<typeof fields>) =>
-  a.level === 7 ? unitOf(a)?.id === a.id : a.level !== 6 || caseAt(a)?.id === a.id
+  a.level === 8
+    ? lookup[a.id]?.unit > 0
+    : a.level === 7
+      ? unitOf(a)?.id === a.id
+      : a.level !== 6 || caseAt(a)?.id === a.id
 const item = fields.refine(validCase)
 const attempt = fields
   .extend({

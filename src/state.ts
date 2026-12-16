@@ -1,3 +1,4 @@
+import { finished as finishedSprint, sprintInfo, minutes as sprintMinutes } from './sprint/plan'
 import { recordPrep } from './review/catalog'
 import { itinerary, type Calendar } from './data/weekly'
 import { useSyncExternalStore } from 'react'
@@ -380,6 +381,7 @@ export async function start(kind: Kind, focus = 'all', level = -1, count = 6, sp
     kind === 'blind' && items.some((a) => a.level === 6)
       ? await import('./practice/readiness').then((m) => items.reduce((n, a) => n + m.cap(m.skillOf(a)), 0))
       : items.length * 5
+  const sprintPhase = sprintInfo(focus)?.p
   const ms =
     (
       {
@@ -393,7 +395,7 @@ export async function start(kind: Kind, focus = 'all', level = -1, count = 6, sp
         midterm: 60,
         final: 90,
         race: 8,
-        check: /^prep-[01]-entry$/.test(focus) ? 10 : 20,
+        check: sprintPhase ? sprintMinutes[sprintPhase] : /^prep-[01]-entry$/.test(focus) ? 10 : 20,
       } as Partial<Record<Kind, number>>
     )[kind] ?? 0
   const start = Date.now()
@@ -419,18 +421,38 @@ export function updateRun(patch: Partial<Run>) {
   const { run } = get()
   if (run && (!run.deadline || Date.now() < run.deadline)) set({ run: { ...run, ...patch } })
 }
-export function complete(run: Run, answers: Attempt[], append: boolean) {
+// Keep the newest sprint checkpoint for each day even after extra practice
+// fills the recent 60. This adds at most ten older sessions.
+export function recentRuns(history: Run[]) {
+  const pinned = new Set<string>()
+  return history.filter((r, i) => {
+    if (
+      r.focus.startsWith('sprint-') &&
+      r.focus.endsWith('-exam') &&
+      !pinned.has(r.focus) &&
+      finishedSprint(r)
+    ) {
+      pinned.add(r.focus)
+      return true
+    }
+    return i < 60
+  })
+}
+export function complete(run: Run, answers: Attempt[], append: boolean | number) {
   const s = get()
   if (s.run?.uid !== run.uid) return
   const finished = { ...run, end: Date.now(), results: answers }
+  // A sprint wrap-up appends just the blanks. Checked practice answers already live in attempts.
+  const added = typeof append === 'number' ? answers.slice(append) : append ? answers : []
   set({
     run: null,
     blocks:
-      (run.focus.startsWith('week-') || recordPrep(finished)) && !s.blocks.includes(run.focus)
+      (run.focus.startsWith('week-') || recordPrep(finished) || finishedSprint(finished)) &&
+      !s.blocks.includes(run.focus)
         ? [...s.blocks, run.focus]
         : s.blocks,
-    history: [finished, ...s.history].slice(0, 60),
-    attempts: append ? [...s.attempts, ...answers].slice(-8000) : s.attempts,
+    history: recentRuns([finished, ...s.history]),
+    attempts: added.length ? [...s.attempts, ...added].slice(-8000) : s.attempts,
   })
   go('results/' + run.uid, true)
 }
@@ -438,7 +460,7 @@ export function points(item: Item, ok: boolean, hint: boolean, prev: Attempt[]) 
   return ok &&
     !hint &&
     !prev.some((p) => p.id === item.id && p.seed === item.seed && p.level === item.level && p.ok && !p.hint)
-    ? [10, 15, 25, 5, 35, 50, 65, 15][item.level]
+    ? [10, 15, 25, 5, 35, 50, 65, 15, 30][item.level]
     : 0
 }
 export function download(name: string, body: string) {

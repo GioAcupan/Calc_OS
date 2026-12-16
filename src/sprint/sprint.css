@@ -1,0 +1,286 @@
+.sprint-nav {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 6px;
+}
+.sprint-nav button {
+  padding: 12px 8px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: var(--body);
+  font: 13px var(--mono);
+}
+.sprint-nav button span {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+}
+.sprint-nav button:hover,
+.sprint-nav button[aria-pressed='true'],
+.sprint-tabs button[aria-pressed='true'] {
+  background: var(--pale);
+  border-color: var(--brand);
+  color: var(--brand);
+}
+.sprint-nav i {
+  display: block;
+  height: 3px;
+  border-radius: 4px;
+  background: var(--line);
+  margin-top: 8px;
+}
+.sprint-nav i i {
+  margin: 0;
+  background: var(--green);
+}
+.sprint-heading {
+  margin: 24px 0 20px;
+  padding: 22px 26px;
+  border-left: 2px solid var(--brand);
+  background: radial-gradient(ellipse at left, #14345288, transparent 83%);
+}
+.sprint-heading h2,
+.sprint-test h2 {
+  font: 500 clamp(24px, 2.5vw, 36px)/1.2 var(--book);
+  letter-spacing: -0.03em;
+  margin: 8px 0;
+}
+.sprint-heading p {
+  max-width: 82ch;
+  color: var(--body);
+  margin: 0;
+}
+.sprint-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 0 0 24px;
+}
+.sprint-tabs button {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 10px 14px;
+  font-size: 14px;
+  border-radius: 8px;
+}
+.sprint-chapter h2,
+.dash-sprint .prep-chapter > h2 {
+  margin-top: 12px;
+}
+.sprint-chapter > .formula {
+  padding: 14px 2px;
+  background: var(--surface);
+  color: var(--deep);
+  border-radius: 12px;
+}
+.sprint-chapter .prep-trap {
+  margin-bottom: 18px;
+}
+.sprint-budget {
+  display: flex;
+  align-items: start;
+  gap: 13px;
+  border-left: 2px solid var(--brand);
+  margin-bottom: 25px;
+  padding: 14px 18px;
+  background: var(--surface);
+  font: 15px/1.6 var(--head);
+}
+.sprint-budget .text {
+  flex-shrink: 0;
+  font: 13px var(--head);
+  color: var(--brand);
+}
+.sprint-budget {
+  flex-wrap: wrap;
+}
+.sprint-budget span {
+  flex: 1 1 230px;
+}
+.sprint-budget svg {
+  margin-top: 4px;
+  color: var(--brand);
+}
+.sprint-test {
+  max-width: 780px;
+}
+.sprint-test h2 {
+  margin: 14px 0;
+}
+.sprint-test p {
+  margin: 16px 0;
+  font: 18px/1.65 var(--book);
+  color: var(--body);
+}
+.sprint-guide input {
+  width: 100%;
+  margin: 10px 0;
+  padding: 14px;
+  background: var(--plot);
+  border-radius: 8px;
+  font: 16px var(--mono);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+.sprint-guide input:focus {
+  border-color: var(--brand);
+}
+.sprint-guide .input-help,
+.sprint-guide .actions,
+.sprint-guide .fail,
+.sprint-repair {
+  font: 15px/1.5 var(--head);
+}
+.sprint-guide .actions {
+  margin-top: 14px;
+}
+.sprint-guide form {
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.sprint-guide small,
+.sprint-repair small {
+  display: block;
+}
+.sprint-repair {
+  text-align: left;
+}
+.sprint-repair small {
+  margin-top: 5px;
+}
+.dash-sprint .prep-chapter .sprint-guide > .formula {
+  padding-inline: 0;
+}
+.dash-sprint .prep-sidebar .link-row small {
+  flex: none;
+}
+.sprint-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.sprint-metrics h2 {
+  margin: 12px 0;
+  font-family: var(--book);
+  font-size: 28px;
+}
+.sprint-metrics small,
+.sprint-line small {
+  display: block;
+  margin-top: 6px;
+  font-size: 13px;
+}
+.sprint-report .card p {
+  margin: 12px 0;
+  color: var(--body);
+  font-size: 14px;
+}
+.sprint-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-top: 1px solid var(--line);
+}
+.sprint-line button {
+  padding: 14px 0;
+  display: flex;
+  gap: 10px;
+  text-align: left;
+  align-items: center;
+}
+.sprint-line button:first-child {
+  flex: 1;
+  color: var(--ink);
+}
+.sprint-line button:first-child > span:first-child {
+  font: 13px var(--mono);
+  color: var(--brand);
+}
+.sprint-line button:hover {
+  color: var(--brand);
+}
+.sprint-line .text {
+  flex-shrink: 0;
+}
+@media (max-width: 660px) {
+  .sprint-metrics {
+    grid-template-columns: 1fr;
+  }
+  .sprint-line {
+    font-size: 14px;
+  }
+  .sprint-line .text {
+    gap: 4px;
+  }
+}
+.sprint-result p {
+  margin: 14px 0;
+}
+.sprint-result summary {
+  cursor: pointer;
+  color: var(--brand);
+}
+.sprint-result .toolbar {
+  margin-top: 15px;
+  gap: 16px;
+}
+.sprint-result .toolbar small {
+  max-width: 58ch;
+}
+@media (max-width: 1070px) {
+  .sprint-nav {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+@media (max-width: 660px) {
+  .sprint-heading {
+    padding: 8px 12px;
+    margin: 20px 0;
+  }
+  .sprint-heading p {
+    font-size: 14px;
+  }
+  .sprint-nav {
+    gap: 4px;
+  }
+  .sprint-nav button {
+    font-size: 11px;
+    padding: 10px 4px;
+  }
+  .sprint-nav button span {
+    gap: 1px;
+  }
+  .sprint-nav button svg {
+    width: 10px;
+  }
+  .sprint-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .sprint-tabs button {
+    padding: 8px 10px;
+  }
+  .sprint-chapter > .formula {
+    font-size: 0.93em;
+  }
+  .sprint-guide > .formula,
+  .sprint-guide .prep-step .inline-math {
+    font-size: 0.9em;
+  }
+  .sprint-result .inline-math {
+    max-width: 100%;
+    overflow: auto;
+    display: inline-block;
+    vertical-align: middle;
+  }
+  .sprint-budget {
+    padding: 11px 12px;
+  }
+  .sprint-guide {
+    padding: 15px;
+  }
+}

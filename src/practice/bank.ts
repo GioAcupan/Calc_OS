@@ -1,3 +1,4 @@
+import { checkpoint } from '../sprint/checkpoint'
 import { transfer } from '../review/transfer'
 import { foundations } from '../review/problems'
 import { caseAt } from './papers'
@@ -15,6 +16,7 @@ const advanced = { ...stretch, ...stretchSpace, ...stretchExtra }
 export const bank: Record<string, Generator> = { ...extra, ...integrals, ...geometry, ...fields }
 export type Item = { id: string; seed: number; level: number }
 export function generate({ id, level, seed }: Item) {
+  if (level === 8) return checkpoint[id](kit(seed), level)
   if (level === 7) {
     const index = Math.floor((seed % 100) / 5)
     return (seed % 5 === 4 ? transfer : foundations)[index](kit(seed), seed % 5)
@@ -34,4 +36,5 @@ export const difficulty = [
   'Nightmare',
   'Synthesis',
   'Foundations',
+  'Sprint transfer',
 ]

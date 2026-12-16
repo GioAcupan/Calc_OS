@@ -19,7 +19,7 @@ Double-click **Launch CalcOS.cmd** on Windows. It reuses the local server if ava
 ## Your first week
 
 1. Open [8-hour review](https://calc-os-topaz.vercel.app/#/review) and choose **Use as my study plan** to continue from your dashboard. You can also open a single skill from **Prerequisites** in any Calculus II lesson.
-2. During break choose **10-day sprint**. Each four-hour day includes worked examples to reconstruct, deliberate practice, 20 minutes of corrections and an eight-question timed checkpoint. Take breaks outside those four hours. The midterm and final are separate practice sessions.
+2. During break choose [10-day sprint](https://calc-os-topaz.vercel.app/#/sprint). Allow four hours each day, including breaks, drills and corrections. Full chapters, retakes, mock exams and the optional UPD library are outside the 40-hour plan.
 3. During term use **Course pace**. In Study plan, **Class notes** follows a suggested order informed by earlier classes. Choose **Syllabus** for the four-unit sequence. Both have 15 editable weeks. Choose **Edit topics** to add, remove or reorder chapters when your class changes direction. The 34 core lessons, five prerequisites and four extensions share reading progress and graded attempts across plans.
 4. On each problem, write the first move and why it works before computing. Check the result by differentiation, a sign test, a limit or a second method. In Notebook record what you missed and the clue that would change your approach. Re-solve from a blank page on a later day.
 5. Use **Practice** for new variants, **Mock exams** for closed-book assessment and **FTC training** for speed on the 20 overlapping lessons. Try for five clean solves out of six in eight minutes on three separate days. Round lengths and mock papers are training choices. Competition-only content outside the course is deferred.
@@ -43,6 +43,25 @@ Each session fits four hours, including breaks.
 The first drill gives you a harder application after an unaided diagnostic answer. A miss or guess triggers extra practice on the underlying skill. Finish each drill with the two-minute recall prompt in its results. The optional **Application set** mixes the eight harder variants for that session. Each skill links to the course lessons that need it. Worked steps and figures are available inside the review. The original five chapters and 20-minute mixed check are optional under **Extra reading & practice**.
 
 Submitting a set records coverage. Aim for eight unaided checkpoint answers and revisit the listed gaps. Blank, guessed and assisted answers stay out of the independent score. Only the diagnostic and checkpoint enforce deadlines. The other time allocations are pacing guides. Review results do not certify readiness for a class exam or FTC.
+
+## Ten days of Calculus II
+
+Select **10-day sprint** in Study plan to follow the current day from the dashboard. A day has six submitted sets. Each day covers its original syllabus topics. The class applications are work on Day 2, area on Day 4, volume on Day 5 and iterated integrals on Day 7. These four topics retain their AYM labels and their separate course status.
+
+| Start | Minutes | Task |
+| --- | ---: | --- |
+| 0:00 | 12 | Take four retrieval questions. Starting on Day 2, a previous gap can return. |
+| 0:12 | 60 | Study block A. Allow 30 minutes for the chapter material, 25 for four solves and five to verify. |
+| 1:12 | 5 | Break |
+| 1:17 | 60 | Study block B with the same time split. |
+| 2:17 | 38 | Reconstruct one difficult case in 14 minutes. Use 24 minutes for three graded problems. |
+| 2:55 | 5 | Break |
+| 3:00 | 35 | Take six shuffled questions covering every topic today. Day 10 has eight and revisits all four units. |
+| 3:35 | 25 | Find the first error in five minutes, retry three problems in 15 minutes and finish the memory prompt in five. |
+
+The retrieval check and checkpoint have running deadlines. Use the focus timer for other blocks. **Wrap up** keeps checked answers and records unchecked problems as misses. Use it at the end of your allotted time. You can return to a hard problem without delaying the rest of the day. Worked examples and guided steps are ungraded. Two or more missed or assisted drill answers replace the last workshop challenge with a targeted drill.
+
+The [sprint report](https://calc-os-topaz.vercel.app/#/sprint/report) tracks coverage separately from unaided scores. It uses the latest timed checkpoint for each day. A score of 5/6 or 7/8 on Day 10 is a training target. Rebuilding a miss leaves that checkpoint score unchanged. After four hours, stop. Later practice and retakes are optional.
 
 ## Explore UP Diliman Math 22
 
@@ -127,4 +146,4 @@ npm run build
 npm run preview -- --host 127.0.0.1 --port 4173 --strictPort
 ```
 
-With the production preview running, run `npm run qa`, `npm run flows`, `npm run polish`, `npm run readiness:test`, `npm run upd:test`, `npm run review:test` and `npm run sync:test` in a second terminal. They use isolated browser contexts. The sync test always uses the local preview on port 4173 and a simulated cloud store. Screenshots and print output go in `.scratch/qa/`. Change `CALCOS_TEST_URL` or `PW_CHANNEL` to target another preview or browser channel. Run `npm run build` again after editing the app and before using the launcher. The source archive includes a built copy and excludes dependencies, personal data and the reference library.
+With the production preview running, run `npm run qa`, `npm run flows`, `npm run polish`, `npm run readiness:test`, `npm run upd:test`, `npm run review:test`, `npm run sprint:test` and `npm run sync:test` in a second terminal. They use isolated browser contexts. The sync test always uses the local preview on port 4173 and a simulated cloud store. Screenshots and print output go in `.scratch/qa/`. Change `CALCOS_TEST_URL` or `PW_CHANNEL` to target another preview or browser channel. Run `npm run build` again after editing the app and before using the launcher. The source archive includes a built copy and excludes dependencies, personal data and the reference library.

@@ -1,6 +1,15 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { ArrowLeft, ArrowRight, Check, ChevronDown, Clock3, Trophy, X } from 'lucide-react'
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  ChevronDown,
+  Clock3,
+  Timer as TimerIcon,
+  Trophy,
+  X,
+} from 'lucide-react'
 import { modes, num, type Topic } from './data/course'
 import { go, set, useStudy, clock, get } from './state'
 
@@ -245,5 +254,25 @@ export function Timer({ close }: { close: () => void }) {
         </button>
       </div>
     </Modal>
+  )
+}
+
+export function Focus({ mins }: { mins: number }) {
+  const { timer } = useStudy()
+  const duration = mins * 60
+  const now = useNow(!!timer.end)
+  const active = timer.end > now && timer.duration === duration
+  return (
+    <button
+      type="button"
+      className="text"
+      onClick={() => {
+        if (timer.end > Date.now() && !confirm('Replace the current focus timer?')) return
+        set({ timer: { duration, left: duration, end: Date.now() + duration * 1000 } })
+      }}
+    >
+      <TimerIcon size={16} />
+      {active ? 'Restart' : 'Start'} {mins} min timer
+    </button>
   )
 }

@@ -14,6 +14,8 @@ import {
   Timer,
   XCircle,
 } from 'lucide-react'
+import { sprintInfo, phaseTitle as sprintTitle, route as sprintRoute } from '../sprint/plan'
+import { SprintResults } from '../sprint/Results'
 import { clean, unitOf, pathOf, isPrep, phaseName, sessionOf, progress, routeFor } from '../review/catalog'
 import { lookup } from '../data/course'
 import { recall } from '../review/recall'
@@ -173,9 +175,15 @@ function Results({ r }: { r: Run }) {
   const u = a[0] && unitOf(a[0])
   const day = isPrep(r) ? Number(r.focus.split('-')[1]) : u ? sessionOf(u) : 0
   const next = progress(s, day).next
-  const review = u && r.items.every((i) => i.level === 7)
+  const sprint = sprintInfo(r.focus)
+  const review = !sprint && u && r.items.every((i) => i.level === 7)
   const phase = isPrep(r) ? r.focus.split('-')[2] : ''
-  const title = (r.kind === 'check' || r.kind === 'drill') && phase ? phaseName(phase) : kinds[r.kind]
+  const title =
+    sprint && r.kind !== 'retry'
+      ? sprintTitle(sprint.d, sprint.p)
+      : (r.kind === 'check' || r.kind === 'drill') && phase
+        ? phaseName(phase)
+        : kinds[r.kind]
   const rest = review && r.kind === 'drill' && ['split', 'circle', 'chain', 'extrema'].includes(phase)
   const slowest = a.filter((t) => t.ok && !t.hint).sort((x, y) => y.ms - x.ms)[0]
   const weak = wrong[0] ?? slowest
@@ -185,7 +193,12 @@ function Results({ r }: { r: Run }) {
         title={title + ' results'}
         sub={new Date(r.start).toLocaleString()}
         action={
-          review ? (
+          sprint ? (
+            <button className="btn" onClick={() => go(sprintRoute(sprint.d))}>
+              Return to day {sprint.d}
+              <ArrowRight />
+            </button>
+          ) : review ? (
             <button className="btn" onClick={() => go('review/' + (day + 1))}>
               Return to session {day + 1} <ArrowRight />
             </button>
@@ -217,6 +230,7 @@ function Results({ r }: { r: Run }) {
           </div>
         </div>
       </section>
+      {sprint && <SprintResults r={r} />}
       {review && phase === u.key && r.kind === 'drill' && (
         <section className="card solo prep-recall">
           <div className="eyebrow">From memory · 2 minutes</div>
@@ -293,7 +307,7 @@ function Results({ r }: { r: Run }) {
           onClick={() =>
             start(
               r.kind === 'daily' || r.kind === 'retry' ? 'drill' : r.kind,
-              r.kind === 'daily' || (isPrep(r) && r.kind === 'retry') ? a[0].id : r.focus,
+              r.kind === 'daily' || ((isPrep(r) || sprint) && r.kind === 'retry') ? a[0].id : r.focus,
               r.items.every((i) => i.level === a[0].level) ? a[0].level : -1,
               r.items.length,
               variations(r.items),
@@ -365,6 +379,7 @@ function SessionClock({ r }: { r: Run }) {
 }
 function Worksheet({ r, close }: { r: Run; close: () => void }) {
   const [answers, include] = useState(true)
+  const sprint = sprintInfo(r.focus)
   const rows = r.items.map(generate)
   return (
     <div className="worksheet">
@@ -383,7 +398,10 @@ function Worksheet({ r, close }: { r: Run; close: () => void }) {
         </button>
       </div>
       <div className="card paper">
-        <h1>Calculus II · {kinds[r.kind]}</h1>
+        <h1>
+          Calculus II ·{' '}
+          {sprint ? 'Sprint day ' + sprint.d + ' · ' + sprintTitle(sprint.d, sprint.p) : kinds[r.kind]}
+        </h1>
         <p>
           CalcOS / MTH 1205 · Set {r.uid} · {rows.length} problems
         </p>
@@ -432,6 +450,7 @@ function Worksheet({ r, close }: { r: Run; close: () => void }) {
 }
 function Runner({ r }: { r: Run }) {
   const s = useStudy()
+  const sprint = sprintInfo(r.focus)
   const test = isTest(r.kind),
     i = r.index,
     item = r.items[i],
@@ -442,7 +461,7 @@ function Runner({ r }: { r: Run }) {
     hint = r.hints.includes(i),
     marked = r.flags.includes(i)
   const [error, message] = useState(''),
-    [confirm, ask] = useState<'finish' | 'exit' | ''>('')
+    [confirm, ask] = useState<'finish' | 'exit' | 'wrap' | ''>('')
   const [paper, printView] = useState(false)
   const input = useRef<HTMLInputElement>(null)
   const feedback = useRef<HTMLDivElement>(null)
@@ -556,10 +575,21 @@ function Runner({ r }: { r: Run }) {
             Worksheet
           </button>
         )}
+        {sprint && r.kind === 'drill' && r.results.length < r.items.length && (
+          <button className="text" onClick={() => ask('wrap')}>
+            Wrap up
+          </button>
+        )}
         <SessionClock r={r} />
       </div>
       <div className="toolbar">
-        <h1>{isPrep(r) && r.kind === 'check' ? phaseName(r.focus.split('-')[2]) : kinds[r.kind]}</h1>
+        <h1>
+          {sprint && r.kind !== 'retry'
+            ? 'Day ' + sprint.d + ' · ' + sprintTitle(sprint.d, sprint.p)
+            : isPrep(r) && r.kind === 'check'
+              ? phaseName(r.focus.split('-')[2])
+              : kinds[r.kind]}
+        </h1>
         <span className="meta">
           {i + 1} / {r.items.length}
         </span>
@@ -783,6 +813,39 @@ function Runner({ r }: { r: Run }) {
           </div>
         </Modal>
       )}
+      {confirm === 'wrap' && (
+        <Modal title="Finish this block?" close={() => ask('')}>
+          <p>
+            Keep {r.results.length} checked answers and record {r.items.length - r.results.length} unchecked
+            problems as misses, including any unsubmitted work. You can revisit them after the checkpoint.
+          </p>
+          <div className="actions">
+            <button className="btn" onClick={() => ask('')}>
+              Keep working
+            </button>
+            <button
+              className="btn primary"
+              onClick={() => {
+                const at = Date.now()
+                const blanks = r.items
+                  .slice(r.results.length)
+                  .map((a, j) => ({
+                    ...a,
+                    answer: '',
+                    at,
+                    ms: j === 0 && !result ? at - r.entered : 0,
+                    ok: false,
+                    hint: false,
+                    xp: 0,
+                  }))
+                complete(r, [...r.results, ...blanks], r.results.length)
+              }}
+            >
+              Finish with misses
+            </button>
+          </div>
+        </Modal>
+      )}
       {confirm === 'exit' && (
         <Modal title="Leave this set?" close={() => ask('')}>
           <p>
@@ -794,7 +857,7 @@ function Runner({ r }: { r: Run }) {
               className="btn"
               onClick={() => {
                 set({ run: null })
-                go('practice')
+                go(sprint ? sprintRoute(sprint.d) : 'practice')
               }}
             >
               Discard set

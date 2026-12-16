@@ -1,4 +1,4 @@
-import { empty, preferences, type State, type Attempt } from '../state'
+import { empty, recentRuns, preferences, type State, type Attempt } from '../state'
 
 // Reading, sound and focus-timer controls follow the device.
 export function portable(s: State): State {
@@ -95,7 +95,7 @@ export function combine(base: State, local: State, cloud: State, side?: Side) {
     objective: pick(base.objective, local.objective, cloud.objective, 'Exam date and target'),
     notes,
     guided,
-    history: [...sessions.values()].sort((a, b) => (b.end ?? b.start) - (a.end ?? a.start)).slice(0, 60),
+    history: recentRuns([...sessions.values()].sort((a, b) => (b.end ?? b.start) - (a.end ?? a.start))),
     attempts: [...answers.values()].sort((a, b) => a.at - b.at).slice(-8000),
     settings: {
       ...cloud.settings,

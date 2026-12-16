@@ -39,6 +39,7 @@ import './observatory.css'
 import './book.css'
 import './readiness.css'
 import Welcome from './Welcome'
+import { days as sprintDays } from './sprint/plan'
 import { units as reviewUnits } from './review/catalog'
 import { ConnectPrompt, SyncButton } from './sync/Controls'
 
@@ -60,6 +61,7 @@ const screens: Record<string, ComponentType<{ page: string; param: string }>> = 
   techniques: Techniques,
   course: Course,
   plan: Course,
+  sprint: lazy(() => import('./pages/Sprint')),
   review: lazy(() => import('./pages/Review')),
   practice: Practice,
   exams: Practice,
@@ -94,6 +96,13 @@ function Finder({ close }: { close: () => void }) {
   const q = term.trim().toLowerCase()
   const rows = [
     ...entries.map(([p, label, I]) => ({ path: p, label, I, desc: 'Workspace' })),
+    { path: 'sprint', label: '10-day sprint', I: CalendarDays, desc: 'Study plan · 40 hours' },
+    ...sprintDays.map((t) => ({
+      path: 'sprint/' + t.d,
+      label: 'Day ' + t.d + ' · ' + t.title,
+      I: CalendarDays,
+      desc: 'Sprint · ' + t.goal,
+    })),
     { path: 'review', label: '8-hour review', I: CalendarDays, desc: 'Study plan · Foundations' },
     ...reviewUnits.map((u) => ({
       path: 'review/' + u.key,
@@ -188,19 +197,21 @@ function App() {
     [mobile, drawer] = useState(false),
     [popup, show] = useState('')
   const label =
-    page === 'review'
-      ? '8-hour review'
-      : page === 'repair'
-        ? 'Repair a solve'
-        : page === 'lesson'
-          ? 'Course map'
-          : page === 'solve'
-            ? 'Practice'
-            : page === 'results'
-              ? 'Session results'
-              : entries.find((e) => e[0] === page)?.[1]
+    page === 'sprint'
+      ? '10-day sprint'
+      : page === 'review'
+        ? '8-hour review'
+        : page === 'repair'
+          ? 'Repair a solve'
+          : page === 'lesson'
+            ? 'Course map'
+            : page === 'solve'
+              ? 'Practice'
+              : page === 'results'
+                ? 'Session results'
+                : entries.find((e) => e[0] === page)?.[1]
   const active =
-    page === 'review'
+    page === 'review' || page === 'sprint'
       ? 'plan'
       : page === 'repair'
         ? 'readiness'

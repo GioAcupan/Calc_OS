@@ -1,21 +1,12 @@
 import Weekly from './Weekly'
 import { lazy, useState } from 'react'
-import {
-  ArrowRight,
-  BookOpen,
-  Check,
-  ChevronDown,
-  ChevronRight,
-  ChevronLeft,
-  Circle,
-  Clock3,
-  Target,
-} from 'lucide-react'
-import { core, group, modes, num, sprint, sprintTitles, units, type Mode, type Topic } from '../data/course'
-import { current, go, set, start, toggle, useStudy } from '../state'
-import { Bar, CardTitle, PageTitle, Ring, TopicRow } from '../ui'
+import { ArrowRight, BookOpen, Check, ChevronDown, ChevronRight, Target } from 'lucide-react'
+import { core, group, modes, num, units, type Mode, type Topic } from '../data/course'
+import { current, go, set, start, useStudy } from '../state'
+import { Bar, PageTitle, Ring, TopicRow } from '../ui'
 import { UnitArt } from '../Art'
 
+const Sprint = lazy(() => import('./Sprint'))
 const Foundations = lazy(() => import('./Review'))
 function Unit({ i, expanded }: { i: number; expanded: boolean }) {
   const s = useStudy(),
@@ -78,7 +69,7 @@ function CourseMap({ param }: { param: string }) {
         action={
           <button
             className="btn primary"
-            onClick={() => go(s.mode === 2 ? 'review' : 'lesson/' + current(s).id)}
+            onClick={() => go(s.mode === 1 ? 'sprint' : s.mode === 2 ? 'review' : 'lesson/' + current(s).id)}
           >
             {s.mode === 2 ? 'Review plan' : 'Next lesson'} <ArrowRight />
           </button>
@@ -179,53 +170,8 @@ function CourseMap({ param }: { param: string }) {
     </>
   )
 }
-function PlanRow({
-  t,
-  mins,
-  title,
-  desc,
-  block,
-  run,
-}: {
-  t?: Topic
-  mins: number
-  title: string
-  desc: string
-  block: string
-  run: () => void
-}) {
-  const s = useStudy(),
-    done = t ? s.read.includes(t.id) : s.blocks.includes(block)
-  return (
-    <div className="plan-row">
-      <button
-        className={'mark ' + (done ? 'done' : '')}
-        aria-pressed={done}
-        aria-label={'Mark ' + title + ' complete'}
-        onClick={() => (t ? set({ read: toggle(s.read, t.id) }) : set({ blocks: toggle(s.blocks, block) }))}
-      >
-        {done ? <Check size={17} /> : <Circle size={20} />}
-      </button>
-      <button className="plan-action" onClick={run}>
-        <span className="grow">
-          <b>{title}</b>
-          <small>{desc}</small>
-        </span>
-        <span className="meta">{mins} min</span>
-        <ChevronRight size={17} />
-      </button>
-    </div>
-  )
-}
 function Plan() {
-  const s = useStudy(),
-    mode = s.mode,
-    day = s.day
-  const changeDay = (day: number) => set({ day, mode: 1, last: '' })
-  const list = sprint(day)
-  const read = list.filter((t) => s.read.includes(t.id)).length
-  const minutes = list.reduce((a, t) => a + t.mins, 0)
-  const phase = 'd' + day
+  const { mode } = useStudy()
   return (
     <>
       <PageTitle
@@ -251,83 +197,7 @@ function Plan() {
       ) : mode === 2 ? (
         <Foundations param="" embedded />
       ) : (
-        <>
-          <div className="day-rail">
-            {sprintTitles.map((t, i) => (
-              <button
-                title={t}
-                className={i + 1 === day ? 'selected' : ''}
-                key={t}
-                onClick={() => changeDay(i + 1)}
-              >
-                Day {i + 1}
-              </button>
-            ))}
-          </div>
-          <section className="card">
-            <CardTitle title={'Day ' + day + ' · ' + sprintTitles[day - 1]} />
-            <div className="toolbar">
-              <span className="meta">
-                <Clock3 size={16} />
-                240 min total
-              </span>
-              <small>
-                {read} of {list.length} lessons read
-              </small>
-            </div>
-            <div className="unit-body">
-              {list.map((t) => (
-                <PlanRow
-                  key={t.id}
-                  t={t}
-                  block={t.id}
-                  run={() => go('lesson/' + t.id)}
-                  mins={t.mins}
-                  title={t.title}
-                  desc={'Rebuild the example, then answer the recall question.'}
-                />
-              ))}
-              <PlanRow
-                block={phase + 'drill'}
-                title="Deliberate practice"
-                mins={240 - minutes - 20 - 20}
-                desc="Work on paper. Repeat the set with fresh numbers until time runs out."
-                run={() => start('drill', phase, -1, list.length * 4)}
-              />
-              <PlanRow
-                block={phase + 'repair'}
-                title="Correct and explain"
-                mins={20}
-                desc="Replay misses or try a harder version. Record the first step you missed."
-                run={() =>
-                  s.attempts.some((a) => !a.ok) ? go('notebook/mistakes') : start('drill', phase, 2, 4)
-                }
-              />
-              <PlanRow
-                block={phase + 'test'}
-                title="Timed checkpoint"
-                mins={20}
-                desc="Eight fresh questions. Finish without hints, then compare solutions."
-                run={() => start('check', phase, -1, 8)}
-              />
-            </div>
-            <small className="plan-foot">
-              Check off blocks as you finish them. Only graded answers affect mastery.
-            </small>
-            <div className="actions">
-              {day > 1 && (
-                <button className="btn" onClick={() => changeDay(day - 1)}>
-                  <ChevronLeft />
-                  Previous day
-                </button>
-              )}
-              <button className="btn primary" onClick={() => (day < 10 ? changeDay(day + 1) : go('exams'))}>
-                {day === 10 ? 'Open mock exams' : 'Next day'}
-                <ArrowRight />
-              </button>
-            </div>
-          </section>
-        </>
+        <Sprint param="" embedded />
       )}
     </>
   )

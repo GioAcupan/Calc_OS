@@ -1,9 +1,9 @@
 import { Fragment, useState } from 'react'
-import { ArrowRight, Check, ChevronRight, Clock3, Coffee, Timer, RotateCcw } from 'lucide-react'
+import { ArrowRight, Check, ChevronRight, Clock3, Coffee, RotateCcw } from 'lucide-react'
 import { lookup, review, num, type Mode } from '../data/course'
 import { go, set, start, useStudy, type Run } from '../state'
 import { MathText, Prose } from '../Math'
-import { PageTitle, Bar } from '../ui'
+import { PageTitle, Bar, Focus } from '../ui'
 import {
   clean,
   currentSession,
@@ -25,24 +25,6 @@ const begin = (day: number, p: string) => import('../review/sets').then((m) => m
 const choose = (mode: Mode) => {
   set({ mode, last: '' })
   go('plan')
-}
-function Focus({ mins }: { mins: number }) {
-  const { timer } = useStudy()
-  const duration = mins * 60
-  const active = timer.end > Date.now() && timer.duration === duration
-  return (
-    <button
-      type="button"
-      className="text"
-      onClick={() => {
-        if (timer.end > Date.now() && !confirm('Replace the current focus timer?')) return
-        set({ timer: { duration, left: duration, end: Date.now() + duration * 1000 } })
-      }}
-    >
-      <Timer size={16} />
-      {active ? 'Restart' : 'Start'} {mins} min timer
-    </button>
-  )
 }
 function Score({ run }: { run?: Run }) {
   return run ? (
