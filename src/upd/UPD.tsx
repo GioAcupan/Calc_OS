@@ -1,3 +1,4 @@
+import { NextMove, Passage } from '../Reading'
 import { useState, type CSSProperties } from 'react'
 import {
   ArrowRight,
@@ -190,17 +191,11 @@ function Chapter({ id }: { id: string }) {
         <article className="card chapter">
           <Tools sections={sections} />
           <h2 id="intro">{l.question}</h2>
-          <p>
-            <Prose text={l.idea} />
-          </p>
+          <Passage text={l.idea} />
           <div className="math-panel">
             <MathText block tex={l.rule} />
           </div>
-          {l.explain.map((p, i) => (
-            <p key={i}>
-              <Prose text={p} />
-            </p>
-          ))}
+          <Passage text={l.explain.join('\n')} />
           <div id="illustration">
             <Plot id={id} />
           </div>
@@ -222,12 +217,11 @@ function Chapter({ id }: { id: string }) {
             {l.steps.slice(0, steps).map((step, i) => (
               <li key={i}>
                 <span>{i + 1}</span>
-                <p>
-                  <Prose text={step} />
-                </p>
+                <Passage text={step} />
               </li>
             ))}
           </ol>
+          <NextMove prompt={l.prompts[steps]} />
           <div className="actions">
             {steps < 3 && (
               <button className="btn tint1" onClick={() => reveal(steps + 1)}>

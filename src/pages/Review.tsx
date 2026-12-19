@@ -3,6 +3,7 @@ import { ArrowRight, Check, ChevronRight, Clock3, Coffee, RotateCcw } from 'luci
 import { lookup, review, num, type Mode } from '../data/course'
 import { go, set, start, useStudy, type Run } from '../state'
 import { MathText, Prose } from '../Math'
+import { Passage, Predict } from '../Reading'
 import { PageTitle, Bar, Focus } from '../ui'
 import {
   clean,
@@ -80,13 +81,11 @@ function Skill({ u }: { u: Unit }) {
           <div className="eyebrow">
             Skill {num(units.indexOf(u) + 1)} / 16 · {u.mins} minutes
           </div>
-          <p>
-            <Prose text={ex.idea} />
-          </p>
+          <h2 className="skill-heading">{ex.heading}</h2>
+          <Passage text={ex.idea} />
           <MathText block tex={ex.rule} />
-          <p>
-            <Prose text={ex.method} />
-          </p>
+          <Passage text={ex.method} />
+          <Predict check={ex.check} />
           <section className="prep-example">
             <div className="toolbar">
               <h2>Try it on paper</h2>
@@ -98,9 +97,7 @@ function Skill({ u }: { u: Unit }) {
             {ex.steps.slice(0, n).map((v, i) => (
               <div key={v} className="prep-step">
                 <b>{i + 1}</b>
-                <span>
-                  <Prose text={v} />
-                </span>
+                <Passage text={v} />
               </div>
             ))}
             {n < 3 ? (
@@ -191,9 +188,17 @@ function Overview({ day: d, embedded }: { day: number; embedded: boolean }) {
     exit = latest('exit')
   const gaps = exit?.results.filter((a) => !clean(a)) ?? []
   const actions = [
-    { key: 'entry', mins: 10, cue: 'Eight short questions, one per skill. Work from memory.' },
+    {
+      key: 'entry',
+      mins: 10,
+      cue: 'Eight short questions, one per skill. Work from memory.',
+    },
     ...group,
-    { key: 'exit', mins: 20, cue: 'Eight unseen formats in mixed order. Flag any answers you guessed.' },
+    {
+      key: 'exit',
+      mins: 20,
+      cue: 'Eight unseen formats in mixed order. Flag any answers you guessed.',
+    },
     {
       key: 'repair',
       mins: 20,
@@ -385,7 +390,7 @@ export default function Review({ param, embedded = false }: { param: string; emb
   const s = useStudy()
   const u = units.find((u) => u.key === param)
   return u ? (
-    <Skill u={u} />
+    <Skill key={u.key} u={u} />
   ) : (
     <Overview day={param === '2' ? 1 : param === '1' ? 0 : currentSession(s)} embedded={embedded} />
   )

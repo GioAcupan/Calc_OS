@@ -149,6 +149,13 @@ for (const [i, u] of units.entries()) {
   recall[u.key].forEach(prose)
   assert.equal(l.steps.length, 3)
   tex(l.rule)
+  assert(l.idea.includes('\n'))
+  assert(l.steps.every((s) => s.startsWith('##') && s.includes('\n')))
+  const { prompt, choices } = l.check
+  assert.equal(choices.length, 2)
+  assert.equal(choices.filter((c) => c.correct).length, 1)
+  assert.equal(new Set(choices.map((c) => c.label)).size, 2)
+  ;[l.heading, prompt, ...choices.flatMap((c) => [c.label, c.reason])].forEach(prose)
   ;[l.idea, l.method, l.tryIt, ...l.steps, l.trap, l.bridge].forEach(prose)
   for (let v = 0; v < 5; v++) {
     const examples = new Set<string>()

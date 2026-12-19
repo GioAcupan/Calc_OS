@@ -43,8 +43,13 @@ for (const t of topics) {
     prose(d.caption)
     render(d.expression)
   }
-  const { rule, question, idea, explain, example, steps, trap, apply, recall, answer } = lessons[t.id]
+  const { rule, question, idea, explain, example, steps, prompts, trap, apply, recall, answer } =
+    lessons[t.id]
   assert.equal(steps.length, 3)
+  assert.equal(prompts.length, steps.length)
+  prompts.forEach(prose)
+  assert(idea.includes('\n') && explain.length >= 3)
+  assert(steps.every((s) => !s.includes('\n^')))
   render(rule)
   ;[question, idea, ...explain, example, ...steps, trap, apply, recall, answer].forEach(prose)
   for (let level = 0; level < 5; level++) {

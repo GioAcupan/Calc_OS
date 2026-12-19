@@ -1,0 +1,101 @@
+.prep-chapter .sprint-brief {
+  margin: 1em 0;
+}
+.prep-chapter .sprint-brief summary {
+  color: var(--brand);
+  font: 550 15px/1.5 var(--head);
+  cursor: pointer;
+  min-height: 40px;
+}
+.prep-chapter .sprint-question {
+  color: var(--deep);
+  font-size: 1.12em;
+}
+.next-move {
+  border-left: 2px solid var(--brand);
+  padding: 0.18em 0.95em;
+  margin: 1em 0;
+  font: 485 var(--read, 1em)/1.55 var(--book);
+  color: var(--deep);
+}
+.passage {
+  min-width: 0;
+  max-width: 66ch;
+  font: 390 var(--read, 1em)/1.72 var(--book);
+}
+.reader .chapter .passage p,
+.prep-chapter .passage p,
+.prep-chapter .predict p {
+  margin: 0.8em 0;
+  color: #d4dfef;
+  font: inherit;
+}
+.passage > .formula {
+  font-size: 1em;
+  color: #bdeaff;
+  margin: 0.95em 0;
+}
+.prep-chapter .passage h3 {
+  color: var(--ink);
+  margin: 1.4em 0 0.6em;
+  font: 510 1.18em/1.35 var(--book);
+  letter-spacing: -0.016em;
+}
+.reader .chapter .steps .passage > :first-child {
+  margin-top: 0;
+}
+.reader .chapter .steps .passage > :last-child {
+  margin-bottom: 0;
+}
+.prep-chapter .prep-step .passage {
+  flex: 1;
+}
+.prep-chapter .prep-step .passage h3 {
+  color: var(--deep);
+  margin: 0.1em 0;
+  font-size: 1em;
+  font-weight: 620;
+}
+.prep-step .passage > :last-child {
+  margin-bottom: 0.2em;
+}
+.prep-chapter .skill-heading {
+  margin: 0.55em 0 0.65em;
+}
+.predict {
+  margin: 1.5em 0;
+  padding: 1.15em 0;
+  border-block: 1px solid var(--line);
+}
+.predict-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6em;
+}
+.predict-choices button {
+  background: var(--surface);
+  font-size: max(0.92em, 16px);
+  padding: 0.48em 1em;
+  color: var(--ink);
+  border: 1px solid var(--prep-edge);
+  border-radius: 9px;
+  min-height: 46px;
+}
+.predict-choices button:hover,
+.predict-choices button[aria-pressed='true'] {
+  border-color: var(--brand);
+  color: var(--brand);
+  background: #112a40;
+}
+.predict .confirmed b {
+  color: var(--green);
+}
+.predict .rethink b {
+  color: var(--gold);
+}
+.predict + .prep-example {
+  margin-top: 0;
+}
+.prep-chapter .prep-example .prep-step:last-of-type {
+  margin-bottom: 10px;
+}

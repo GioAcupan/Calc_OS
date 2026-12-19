@@ -26,6 +26,12 @@ Double-click **Launch CalcOS.cmd** on Windows. It reuses the local server if ava
 
 Use Ctrl+K to find a lesson or tool. Try Visual lab when a substitution, trace or constraint is hard to picture. The worksheet print view puts worked answers on a separate page. A lesson checkmark records reading. Only graded attempts contribute to mastery, and hints reduce credit. Multiple correct days matter.
 
+## Reading a lesson
+
+Try [Powers & cancellation](https://calc-os-topaz.vercel.app/#/review/powers) for a short example. The review starts with a concrete question, works through the reasoning and lets you **Pause and predict**. Pick an answer for an explanation. You can try the other choice without changing your score. The three numbered steps then show a longer solution you can reconstruct on paper.
+
+In the course, sprint and optional UPD chapters, read the question just above **Show step** or **Reveal step**. Write the next line and why it follows before you reveal it. You can hide the solution to try again. Reading and prediction questions use the existing study time. Graded drills and checkpoints still record independent attempts separately.
+
 ## Before Calculus II
 
 [Session 1](https://calc-os-topaz.vercel.app/#/review/1) covers powers and factoring, radicals and squares, rational decomposition, domains and inverses, logarithms and hyperbolic functions, radians and branches, identities and region sketches. [Session 2](https://calc-os-topaz.vercel.app/#/review/2) covers limits, growth, chain rules, reverse differentiation, rates and motion, extrema, accumulation and spatial reasoning.
@@ -146,4 +152,4 @@ npm run build
 npm run preview -- --host 127.0.0.1 --port 4173 --strictPort
 ```
 
-With the production preview running, run `npm run qa`, `npm run flows`, `npm run polish`, `npm run readiness:test`, `npm run upd:test`, `npm run review:test`, `npm run sprint:test` and `npm run sync:test` in a second terminal. They use isolated browser contexts. The sync test always uses the local preview on port 4173 and a simulated cloud store. Screenshots and print output go in `.scratch/qa/`. Change `CALCOS_TEST_URL` or `PW_CHANNEL` to target another preview or browser channel. Run `npm run build` again after editing the app and before using the launcher. The source archive includes a built copy and excludes dependencies, personal data and the reference library.
+With the production preview running, run `npm run qa`, `npm run flows`, `npm run polish`, `npm run readiness:test`, `npm run upd:test`, `npm run review:test`, `npm run reading:test`, `npm run sprint:test` and `npm run sync:test` in a second terminal. They use isolated browser contexts. The sync test always uses the local preview on port 4173 and a simulated cloud store. Screenshots and print output go in `.scratch/qa/`. Change `CALCOS_TEST_URL` or `PW_CHANNEL` to target another preview or browser channel. Run `npm run build` again after editing the app and before using the launcher. The source archive includes a built copy and excludes dependencies, personal data and the reference library.

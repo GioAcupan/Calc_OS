@@ -1,3 +1,4 @@
+import { NextMove, Passage } from '../Reading'
 import { dayOf, route as sprintRoute } from '../sprint/plan'
 import { units as reviewUnits } from '../review/catalog'
 import { useEffect, useState } from 'react'
@@ -203,18 +204,12 @@ function Reader({ id, jump }: { id: string; jump: boolean }) {
           <h2>
             <Prose text={l.question} />
           </h2>
-          <p>
-            <Prose text={l.idea} />
-          </p>
+          <Passage text={l.idea} />
           <div className="math-panel">
             <MathText tex={l.rule} block />
           </div>
           <h3>How to use it</h3>
-          {l.explain.map((p, i) => (
-            <p key={i}>
-              <Prose text={p} />
-            </p>
-          ))}
+          <Passage text={l.explain.join('\n')} />
           <div id="illustration">
             <Figure id={id} />
           </div>
@@ -233,17 +228,15 @@ function Reader({ id, jump }: { id: string; jump: boolean }) {
           <h2 className="prompt">
             <Prose text={l.example} />
           </h2>
-          <p className="try">Try it on paper before revealing each step.</p>
           <ol className="steps">
             {l.steps.slice(0, shown).map((step, i) => (
               <li key={i}>
                 <span>{i + 1}</span>
-                <p>
-                  <Prose text={step} />
-                </p>
+                <Passage text={step} />
               </li>
             ))}
           </ol>
+          <NextMove prompt={l.prompts[shown]} />
           <div className="actions">
             {shown < l.steps.length ? (
               <>

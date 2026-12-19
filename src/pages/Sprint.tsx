@@ -1,3 +1,4 @@
+import { NextMove, Passage } from '../Reading'
 import { Fragment, useState, useEffect } from 'react'
 import { ArrowRight, Check, ChevronRight, Coffee, RotateCcw, BookOpen, Clock3 } from 'lucide-react'
 import { go, get, set, useStudy, type Run } from '../state'
@@ -269,15 +270,12 @@ function Chapter({ id, minutes: mins }: { id: string; minutes: number }) {
         {t.unit === 5 ? 'AYM application' : t.ftc ? 'Course + FTC' : 'Course'} · {mins} minutes
       </div>
       <h2>{t.title}</h2>
-      <p>
-        <Prose text={l.idea} />
+      <p className="sprint-question">
+        <Prose text={l.question} />
       </p>
+      <Passage text={l.idea} />
       <MathText tex={l.rule} block />
-      {l.explain.map((v) => (
-        <p key={v}>
-          <Prose text={v} />
-        </p>
-      ))}
+      <Passage text={l.explain.join('\n')} />
       <div className="prep-example">
         <div className="toolbar">
           <h3>Rebuild the example</h3>
@@ -289,11 +287,10 @@ function Chapter({ id, minutes: mins }: { id: string; minutes: number }) {
         {l.steps.slice(0, n).map((step, i) => (
           <div key={step} className="prep-step">
             <b>{i + 1}</b>
-            <span>
-              <Prose text={step} />
-            </span>
+            <Passage text={step} />
           </div>
         ))}
+        <NextMove prompt={l.prompts[n]} />
         {n < 3 ? (
           <button className="btn" onClick={() => show(n + 1)}>
             Reveal step {n + 1} <ChevronRight size={15} />
@@ -496,9 +493,10 @@ function Stage({ d, p }: { d: number; p: Phase }) {
             </div>
             {reading ? (
               <>
-                <p>
-                  <Prose text={brief[p]} />
-                </p>
+                <details className="sprint-brief">
+                  <summary>Connections to look for</summary>
+                  <Passage text={brief[p]} />
+                </details>
                 {ids.length > 1 && (
                   <div className="sprint-tabs">
                     {ids.map((id, j) => (

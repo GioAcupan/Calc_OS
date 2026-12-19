@@ -44,6 +44,9 @@ for (const { id, before } of electives) {
   pair.formulas.forEach(tex)
   ;[pair.prompt, ...pair.why].forEach(prose)
   assert.equal(l.steps.length, 3)
+  assert.equal(l.prompts.length, l.steps.length)
+  l.prompts.forEach(prose)
+  assert(l.idea.includes('\n') && l.explain.length >= 3)
   tex(l.rule)
   ;[l.question, l.idea, ...l.explain, l.example, ...l.steps, l.trap, l.apply, l.recall, l.answer].forEach(
     prose,

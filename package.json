@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "test": "tsx tests/verify.ts && tsx tests/numerical.ts && tsx tests/techniques.ts && tsx tests/papers.ts && tsx tests/readiness.ts && tsx tests/upd.ts && tsx tests/foundations.ts && tsx tests/sprint.ts",
     "sprint:test": "tsx tests/sprintFlow.mts",
+    "reading:test": "tsx tests/readingFlow.mts",
     "review:test": "tsx tests/reviewFlow.mts",
     "upd:test": "tsx tests/updFlow.mts",
     "readiness:test": "tsx tests/readinessFlow.mts",
